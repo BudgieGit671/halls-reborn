@@ -5,6 +5,7 @@ extends Node2D
 @export var glass_closed_texture: Texture2D
 @export var glass_open_texture: Texture2D
 @onready var item_sprite = $ItemDisplay
+@onready var prompt = $Prompt
 var room_index := -1
 var slot_id := ""
 var is_open := false
@@ -12,7 +13,7 @@ var player_nearby := false
 var tween: Tween
 
 func _ready():
-	$Prompt.visible = false
+	prompt.visible = false
 	$Back.texture = closed_texture
 	$Glass.texture = glass_closed_texture
 	$InteractZone.body_entered.connect(_on_body_entered)
@@ -21,6 +22,7 @@ func _ready():
 
 # World calls this right after creating the container
 func setup(room: int, slot: String):
+	PromptUtil.lift(prompt, self)
 	room_index = room
 	slot_id = slot
 	var data = gameManager.get_container_data(room, slot)
@@ -59,13 +61,13 @@ func _on_body_entered(body):
 		return
 	if body.is_in_group("player"):
 		player_nearby = true
-		$Prompt.visible = true
+		prompt.visible = true
 		start_pulse()
 
 func _on_body_exited(body):
 	if body.is_in_group("player"):
 		player_nearby = false
-		$Prompt.visible = false
+		prompt.visible = false
 		stop_pulse()
 
 func _input(event):
@@ -80,7 +82,7 @@ func _input(event):
 func open(player):
 	is_open = true
 	player_nearby = false
-	$Prompt.visible = false
+	prompt.visible = false
 	stop_pulse()
 	$Back.texture = open_texture
 	$Glass.texture = glass_open_texture
@@ -100,10 +102,10 @@ func start_pulse():
 		tween.kill()
 	tween = create_tween()
 	tween.set_loops()
-	tween.tween_property($Prompt, "modulate:a", 0.0, 0.6)
-	tween.tween_property($Prompt, "modulate:a", 1.0, 0.6)
+	tween.tween_property(prompt, "modulate:a", 0.0, 0.6)
+	tween.tween_property(prompt, "modulate:a", 1.0, 0.6)
 
 func stop_pulse():
 	if tween:
 		tween.kill()
-	$Prompt.modulate.a = 1.0
+	prompt.modulate.a = 1.0

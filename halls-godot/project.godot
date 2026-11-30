@@ -20,7 +20,11 @@ curved_lines_2d/close_pencil_path=false
 config/name="halls-godot"
 run/main_scene="uid://damc1klcsdqrf"
 config/features=PackedStringArray("4.7", "Forward Plus")
+boot_splash/bg_color=Color(0.07450981, 0.06666667, 0.14901961, 1)
+boot_splash/use_filter=false
+boot_splash/image="uid://bc42k5srqfnre"
 config/icon="res://icon.svg"
+boot_splash/minimum_display_time=1000
 
 [autoload]
 
@@ -80,3 +84,4 @@ interact={
 [rendering]
 
 rendering_device/driver.windows="d3d12"
+environment/defaults/default_clear_color=Color(0.07450981, 0.06666667, 0.14901961, 1)

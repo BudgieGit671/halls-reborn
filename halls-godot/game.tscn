@@ -39,6 +39,9 @@ container_scenes = Array[PackedScene]([ExtResource("7_215e1")])
 [node name="Darkness" type="CanvasModulate" parent="." unique_id=1293311830]
 z_index = 100
 
+[node name="PromptLayer" type="CanvasLayer" parent="." unique_id=638815184 groups=["prompt_layer"]]
+follow_viewport_enabled = true
+
 [node name="EntityLayer" type="CanvasLayer" parent="." unique_id=1773218148]
 follow_viewport_enabled = true
 

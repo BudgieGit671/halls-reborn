@@ -3,13 +3,15 @@ extends Node2D
 @export var direction: String = "right"  # set to "left" or "right" in Inspector
 @export var sprite: Node2D
 @export var locked_texture: Texture2D
+@onready var prompt = $Prompt
 var is_fake := false
 var is_locked := false
 var player_nearby = false
 var tween: Tween
 
 func _ready():
-	$Prompt.visible = false
+	prompt.visible = false
+	PromptUtil.lift(prompt, self)
 	update_room_label()
 
 # Makes the door unusable: no label, no prompt, locked look
@@ -17,7 +19,7 @@ func lock():
 	is_locked = true
 	player_nearby = false
 	$Label.visible = false
-	$Prompt.visible = false
+	prompt.visible = false
 	stop_pulse()
 	if sprite is Sprite2D and locked_texture:
 		sprite.texture = locked_texture
@@ -43,13 +45,13 @@ func _on_interact_zone_body_entered(body):
 		return
 	if body.is_in_group("player"):
 		player_nearby = true
-		$Prompt.visible = true
+		prompt.visible = true
 		start_pulse()
 
 func _on_interact_zone_body_exited(body):
 	if body.is_in_group("player"):
 		player_nearby = false
-		$Prompt.visible = false
+		prompt.visible = false
 		stop_pulse()
 
 func _input(event):
@@ -66,10 +68,10 @@ func start_pulse():
 		tween.kill()
 	tween = create_tween()
 	tween.set_loops()
-	tween.tween_property($Prompt, "modulate:a", 0.0, 0.6)
-	tween.tween_property($Prompt, "modulate:a", 1.0, 0.6)
+	tween.tween_property(prompt, "modulate:a", 0.0, 0.6)
+	tween.tween_property(prompt, "modulate:a", 1.0, 0.6)
 
 func stop_pulse():
 	if tween:
 		tween.kill()
-	$Prompt.modulate.a = 1.0
+	prompt.modulate.a = 1.0

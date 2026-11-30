@@ -7,6 +7,7 @@ var _last_index := -1
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	gameManager.play_music(menu_music)
+	flash.visible = true
 	flash.modulate.a = 0.0
 	_thunder_loop()
 
@@ -29,7 +30,7 @@ func _strike() -> void:
 
 	_pick_random_sound()
 	thunder.pitch_scale = randf_range(0.9, 1.1)
-	thunder.volume_db = randf_range(-6.0, 0.0)
+	thunder.volume_db = randf_range(0.0, 5.0)
 	
 	await get_tree().create_timer(randf_range(0.2, 0.8)).timeout
 	thunder.play()
@@ -49,7 +50,7 @@ func _on_play_pressed() -> void:
 	$ButtonPress.play()
 	$"Button Manager/Play".disabled = true  # prevent double clicks
 	gameManager.fade_out_music(5.0)
-	get_tree().change_scene_to_file("res://game.tscn")
+	get_tree().change_scene_to_file("res://scenes/gui/loadingscreen.tscn")
 
 func _on_credits_pressed() -> void:
 	$ButtonPress.play()

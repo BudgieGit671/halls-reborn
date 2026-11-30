@@ -1,22 +1,115 @@
 [gd_scene format=3 uid="uid://damc1klcsdqrf"]
 
 [ext_resource type="Script" uid="uid://cwyh580ud1jkn" path="res://main_menu.gd" id="1_06t4h"]
-[ext_resource type="Texture2D" uid="uid://1dqhf5ccs7un" path="res://raw_assets/textures/gui/thumbnails/thumb_outside.png" id="2_0o4t1"]
 [ext_resource type="AudioStream" uid="uid://yxxm3o0iq8ot" path="res://raw_assets/audio/music/Remedy_of_a_Knocking_Door - Halls OST 001.wav" id="2_7vrkn"]
 [ext_resource type="AudioStream" uid="uid://dwxro5j84cy13" path="res://raw_assets/audio/sfx/ambient/thunderstorm-1.wav" id="2_cm266"]
-[ext_resource type="Texture2D" uid="uid://ok267lo3e284" path="res://raw_assets/textures/gui/buttons/Play Idle.png" id="2_fu7sn"]
-[ext_resource type="Texture2D" uid="uid://c587tq56njx3p" path="res://raw_assets/textures/gui/menus/Halls - Title.png" id="3_0k4wn"]
 [ext_resource type="AudioStream" uid="uid://c70ehdi1nva2t" path="res://raw_assets/audio/sfx/ambient/thunderstorm-2.wav" id="3_g8g3n"]
 [ext_resource type="Texture2D" uid="uid://dagvl1frkh8jj" path="res://raw_assets/textures/gui/buttons/credit Idle.png" id="3_jix8l"]
-[ext_resource type="Texture2D" uid="uid://c660khar2t5ui" path="res://raw_assets/textures/gui/buttons/Play Clicked.png" id="4_0k4wn"]
 [ext_resource type="AudioStream" uid="uid://dgp3eeiq6jwws" path="res://raw_assets/audio/sfx/ambient/thunderstorm-3.wav" id="4_8u0te"]
 [ext_resource type="AudioStream" uid="uid://bmk3dvuvfjr3x" path="res://raw_assets/audio/Button Click.wav" id="5_glbon"]
-[ext_resource type="Texture2D" uid="uid://b70cjtbx3qgyy" path="res://raw_assets/textures/gui/buttons/Play Hovered.png" id="5_j5v2v"]
 [ext_resource type="AudioStream" uid="uid://otd3mveidf0t" path="res://raw_assets/audio/sfx/ambient/thunderstorm-4.wav" id="5_oiatc"]
+[ext_resource type="Texture2D" uid="uid://cyojibonw4tg0" path="res://raw_assets/textures/gui/thumbnails/new.png" id="7_8u0te"]
 [ext_resource type="Texture2D" uid="uid://by42mlqnvqaok" path="res://raw_assets/textures/gui/buttons/credit clicked3.png" id="7_iotk1"]
+[ext_resource type="Texture2D" uid="uid://dd5ujlycdwqbq" path="res://raw_assets/textures/gui/menus/Halls-Title.png" id="8_8u0te"]
 [ext_resource type="Texture2D" uid="uid://bfnnsnkwnrkfv" path="res://raw_assets/textures/gui/buttons/credit Hovered.png" id="8_w44g7"]
-[ext_resource type="Texture2D" uid="uid://cb3qb7ion2png" path="res://raw_assets/textures/gui/buttons/quit.png" id="15_8u0te"]
-[ext_resource type="Texture2D" uid="uid://cqlugsd4u7q2b" path="res://raw_assets/textures/gui/buttons/quit hovered.png" id="16_oiatc"]
+[ext_resource type="Texture2D" uid="uid://dttlly0fg2o7d" path="res://raw_assets/textures/gui/buttons/PlayIdle.png" id="9_cm266"]
+[ext_resource type="Script" uid="uid://r2vfpprgrgco" path="res://button_effects_module.gd" id="12_oiatc"]
+[ext_resource type="Texture2D" uid="uid://cmaq0p3pes7at" path="res://raw_assets/textures/gui/buttons/QuitIdle.png" id="14_g8g3n"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_kbkkv"]
+blend_mode = 1
+
+[sub_resource type="Curve" id="Curve_dqeay"]
+_limits = [0.0, 0.3, 0.0, 1.0]
+_data = [Vector2(0, 0), 0.0, 1.0340986, 0, 0, Vector2(0.50000006, 0.3), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.0323048, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_rqkji"]
+curve = SubResource("Curve_dqeay")
+
+[sub_resource type="Gradient" id="Gradient_8u0te"]
+colors = PackedColorArray(1, 1, 1, 0.078431375, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_ot6xa"]
+gradient = SubResource("Gradient_8u0te")
+
+[sub_resource type="Curve" id="Curve_oiatc"]
+_limits = [0.0, 3.0, 0.0, 1.0]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_mg3m2"]
+_limits = [0.0, 30.0, 0.0, 1.0]
+_data = [Vector2(0, 16.516853), 0.0, 122.69663, 0, 0, Vector2(0.26020408, 30), 0.0, 0.0, 0, 0, Vector2(1, 30), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Curve" id="Curve_ojb7r"]
+_limits = [0.0, 3.0, 0.0, 1.0]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveXYZTexture" id="CurveXYZTexture_rr1h5"]
+curve_x = SubResource("Curve_oiatc")
+curve_y = SubResource("Curve_mg3m2")
+curve_z = SubResource("Curve_ojb7r")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_fkdx4"]
+particle_flag_align_y = true
+particle_flag_rotate_y = true
+particle_flag_disable_z = true
+emission_shape_offset = Vector3(0, -100, 0)
+emission_shape = 3
+emission_box_extents = Vector3(150, 1, 1)
+direction = Vector3(0.4, -1, 0)
+spread = 2.0
+initial_velocity_min = -300.0
+initial_velocity_max = -300.0
+angular_velocity_min = -1.6093254e-05
+angular_velocity_max = -1.6093254e-05
+gravity = Vector3(-2500, 6000, 0)
+scale_min = 0.19999999
+scale_max = 2.0
+scale_over_velocity_curve = SubResource("CurveXYZTexture_rr1h5")
+color_initial_ramp = SubResource("GradientTexture1D_ot6xa")
+alpha_curve = SubResource("CurveTexture_rqkji")
+
+[sub_resource type="Animation" id="Animation_cm266"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.017453292]
+}
+
+[sub_resource type="Animation" id="Animation_g8g3n"]
+resource_name = "Title Sway"
+length = 6.0
+loop_mode = 2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:rotation")
+tracks/0/interp = 2
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 6),
+"transitions": PackedFloat32Array(1, 4),
+"update": 0,
+"values": [0.017453292, -0.017453292519943295]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_8u0te"]
+_data = {
+&"RESET": SubResource("Animation_cm266"),
+&"Title Sway": SubResource("Animation_g8g3n")
+}
 
 [node name="Main Menu" type="Node2D" unique_id=346284895]
 script = ExtResource("1_06t4h")
@@ -27,13 +120,23 @@ menu_music = ExtResource("2_7vrkn")
 modulate = Color(0.57202345, 0.57202345, 0.57202345, 0.78039217)
 offset_left = -576.0
 offset_top = -325.0
-offset_right = 62.0
-offset_bottom = 143.0
+offset_right = 224.0
+offset_bottom = 146.88739
 scale = Vector2(1.8062844, 1.3880254)
 pivot_offset = Vector2(0.031373978, -0.02133751)
-texture = ExtResource("2_0o4t1")
+texture = ExtResource("7_8u0te")
+
+[node name="RainParticles" type="GPUParticles2D" parent="." unique_id=935903637]
+material = SubResource("CanvasItemMaterial_kbkkv")
+position = Vector2(208, -77)
+scale = Vector2(5.768293, 3.235294)
+amount = 1200
+lifetime = 0.4
+preprocess = 0.5
+process_material = SubResource("ParticleProcessMaterial_fkdx4")
 
 [node name="Flash" type="ColorRect" parent="." unique_id=2080142029]
+visible = false
 offset_left = -576.0
 offset_top = -325.0
 offset_right = -536.0
@@ -41,15 +144,28 @@ offset_bottom = -285.0
 scale = Vector2(28.927095, 16.364107)
 color = Color(0.87166667, 0.86, 1, 1)
 
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=2095848160]
+root_node = NodePath("../Title")
+libraries/ = SubResource("AnimationLibrary_8u0te")
+autoplay = &"Title Sway"
+
 [node name="Title" type="TextureRect" parent="." unique_id=1421448873]
 modulate = Color(0.78, 0.78, 0.78, 1)
-offset_left = -559.0
-offset_top = -231.0
-offset_right = 79.0
-offset_bottom = 237.0
-scale = Vector2(0.58079314, 0.446306)
-pivot_offset = Vector2(0.031373978, -0.02133751)
-texture = ExtResource("3_0k4wn")
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -500.0
+offset_top = -567.0
+offset_right = 500.0
+offset_bottom = 288.0
+grow_horizontal = 2
+grow_vertical = 2
+rotation = 0.017453292
+scale = Vector2(0.72304255, 0.6309512)
+pivot_offset = Vector2(500.78094, 428.29572)
+texture = ExtResource("8_8u0te")
 
 [node name="Button Manager" type="Control" parent="." unique_id=194262498]
 layout_mode = 3
@@ -60,16 +176,29 @@ offset_right = 239.0
 offset_bottom = 169.0
 
 [node name="Play" type="TextureButton" parent="Button Manager" unique_id=1634548611]
-layout_mode = 0
-offset_left = -344.0
-offset_top = 217.68977
-offset_right = -72.0
-offset_bottom = 325.68976
-scale = Vector2(0.8739616, 0.8739616)
-pivot_offset = Vector2(137.0624, 58)
-texture_normal = ExtResource("2_fu7sn")
-texture_pressed = ExtResource("4_0k4wn")
-texture_hover = ExtResource("5_j5v2v")
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.71500003
+anchor_right = 0.5
+anchor_bottom = 0.71500003
+offset_left = -252.5
+offset_top = -140.835
+offset_right = 247.5
+offset_bottom = 140.16498
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.5, 0.5)
+pivot_offset = Vector2(248.76993, 140.99847)
+texture_normal = ExtResource("9_cm266")
+
+[node name="ButtonEffectsModule" type="Node" parent="Button Manager/Play" unique_id=408368892]
+script = ExtResource("12_oiatc")
+ease_type = 2
+trans_type = 1
+scale_multiplier = 1.1
+brightness_amount = 1.25
+metadata/_custom_type_script = "uid://r2vfpprgrgco"
 
 [node name="Credits" type="TextureButton" parent="Button Manager" unique_id=175269045]
 visible = false
@@ -85,15 +214,33 @@ texture_pressed = ExtResource("7_iotk1")
 texture_hover = ExtResource("8_w44g7")
 
 [node name="Quit" type="TextureButton" parent="Button Manager" unique_id=1048463352]
-layout_mode = 0
-offset_left = -327.0
-offset_top = 328.0
-offset_right = -143.0
-offset_bottom = 400.0
-texture_normal = ExtResource("15_8u0te")
-texture_hover = ExtResource("16_oiatc")
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.29723993
+anchor_top = 0.9593496
+anchor_right = 0.6878981
+anchor_bottom = 1.1544715
+offset_left = -158.0
+offset_top = -104.5
+offset_right = 158.0
+offset_bottom = 104.5
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.3, 0.3)
+pivot_offset = Vector2(250, 140.5)
+texture_normal = ExtResource("14_g8g3n")
+metadata/_edit_use_anchors_ = true
+
+[node name="ButtonEffectsModule" type="Node" parent="Button Manager/Quit" unique_id=1960603676]
+script = ExtResource("12_oiatc")
+ease_type = 2
+trans_type = 1
+scale_multiplier = 1.1
+brightness_amount = 1.25
+metadata/_custom_type_script = "uid://r2vfpprgrgco"
 
 [node name="Invincible" type="CheckButton" parent="Button Manager" unique_id=974093120]
+visible = false
 layout_mode = 0
 offset_left = 550.0
 offset_top = -125.0
@@ -105,6 +252,7 @@ text = "Invincibility"
 alignment = 1
 
 [node name="Jumpscares" type="CheckButton" parent="Button Manager" unique_id=1034916468]
+visible = false
 layout_mode = 0
 offset_left = 439.99997
 offset_top = -68.0
@@ -121,6 +269,7 @@ stream = ExtResource("5_glbon")
 scale = Vector2(33.844795, 8.284469)
 
 [node name="ThunderSounds" type="AudioStreamPlayer" parent="." unique_id=1140851517]
+volume_db = 10.0
 
 [connection signal="pressed" from="Button Manager/Play" to="." method="_on_play_pressed"]
 [connection signal="pressed" from="Button Manager/Credits" to="." method="_on_credits_pressed"]
