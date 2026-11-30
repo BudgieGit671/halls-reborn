@@ -6,6 +6,7 @@ signal entity_started           # Whisk's event begins (gameManager emits, main.
 signal light_broken(room_index, lamp_id)
 signal flashlight_pressed                # hotbar -> flashlight
 signal flashlight_toggled(is_on: bool)   # flashlight -> everyone else
+signal item_collected(item_id: String)   # NEW: a container gave the player an item
 
 var current_room_index: int = 0
 var max_room_reached: int = 0
@@ -17,11 +18,126 @@ var fork_choice := {}
 
 # --- items ---
 const FLASHLIGHT_MAX: float = 180.0
-var has_flashlight: bool = true
+var has_flashlight: bool = false
 var battery_count: int = 0
 var flashlight_charge: float = FLASHLIGHT_MAX
 # example key: "4_1" means room 4, slot 1
 var collected_pickups: Dictionary = {}
+
+# ---------- ROOM STATE REGISTRY (NEW) ----------
+# Everything generated for a room is stored here the FIRST time it is visited.
+# Later visits read it back instead of rolling again.
+# Shape: { room_index: { "containers": { "SlotName": {"item": "", "opened": false, "variant": 0} } } }
+var room_states := {}
+var flashlight_spawned: bool = false   # true once a container was rolled to hold the flashlight
+
+# --- container tuning ---
+const CONTAINER_MIN_ROOM: int = 1            # rooms 0 and 1 are fixed, no containers there
+const CONTAINER_ROOM_CHANCE: float = 0.6     # chance a room has any containers at all
+const CONTAINER_FULL_CHANCE: float = 0.25    # chance a container holds an item (else empty)
+const BATTERY_START_ROOM: int = 3            # batteries can't appear before this room
+const BATTERY_WEIGHT: float = 3.0            # how common batteries are among item rolls
+
+# icons used by the hotbar. Change the paths to your own images.
+const ITEM_ICONS := {
+	"flashlight": "res://raw_assets/textures/gui/slots/Flashlight.png",
+	#"battery": "res://raw_assets/textures/gui/slots/Battery.png",
+}
+
+const ITEM_WORLD_TEXTURES := {
+	"flashlight": "res://raw_assets/textures/gui/items/Flashlight_item.png",
+	#"battery": "res://path/to/battery_world.png",
+}
+
+func get_item_world_texture(item_id: String) -> Texture2D:
+	var path: String = ITEM_WORLD_TEXTURES.get(item_id, "")
+	if path != "" and ResourceLoader.exists(path):
+		return load(path)
+	return get_item_icon(item_id)
+
+func get_item_icon(item_id: String) -> Texture2D:
+	var path: String = ITEM_ICONS.get(item_id, "")
+	if path != "" and ResourceLoader.exists(path):
+		return load(path)
+	return null
+
+# Returns this room's containers. Generates and stores them if the room was never visited.
+func get_room_containers(room: int, slot_names: Array, max_count: int, variant_count: int) -> Dictionary:
+	if room_states.has(room):
+		return room_states[room]["containers"]
+
+	var rng = RandomNumberGenerator.new()
+	rng.seed = hash([run_seed, room, "containers"])
+	var result := {}
+
+	if room >= CONTAINER_MIN_ROOM and max_count > 0 and not slot_names.is_empty() \
+			and rng.randf() < CONTAINER_ROOM_CHANCE:
+		var count = rng.randi_range(1, mini(max_count, slot_names.size()))
+		# shuffle the slots so different ones get used each room
+		var pool = slot_names.duplicate()
+		for i in range(pool.size() - 1, 0, -1):
+			var j = rng.randi_range(0, i)
+			var tmp = pool[i]
+			pool[i] = pool[j]
+			pool[j] = tmp
+		for i in count:
+			var item := ""
+			if rng.randf() < CONTAINER_FULL_CHANCE:
+				item = _roll_container_item(rng, room)
+			result[pool[i]] = {
+				"item": item,
+				"opened": false,
+				"variant": rng.randi() % maxi(variant_count, 1),
+				"spot": rng.randi(),
+			}
+
+	room_states[room] = {"containers": result}
+	return result
+
+# Decides WHAT a full container holds
+func _roll_container_item(rng: RandomNumberGenerator, room: int) -> String:
+	# the flashlight comes first, and only one is ever generated per run
+	if not has_flashlight and not flashlight_spawned:
+		flashlight_spawned = true
+		return "flashlight"
+	# batteries only make sense once the flashlight exists, and not too early
+	#if (has_flashlight or flashlight_spawned) and room >= BATTERY_START_ROOM:
+		#return "battery"
+	return ""
+
+func is_container_opened(room: int, slot_name: String) -> bool:
+	if not room_states.has(room):
+		return false
+	return room_states[room]["containers"].get(slot_name, {}).get("opened", false)
+
+func get_container_data(room: int, slot_name: String) -> Dictionary:
+	return room_states[room]["containers"][slot_name]
+
+# For containers placed by hand in a room scene (not spawned from ContainerSlots)
+func register_manual_container(room: int, slot_name: String, item: String):
+	if not room_states.has(room):
+		room_states[room] = {"containers": {}}
+	var saved = room_states[room]["containers"]
+	if not saved.has(slot_name):
+		saved[slot_name] = {"item": item, "opened": false, "variant": 0, "spot": randi()}
+
+# Marks a container opened and returns the item inside ("" if empty)
+func open_container(room: int, slot_name: String) -> String:
+	if not room_states.has(room) or not room_states[room]["containers"].has(slot_name):
+		return ""
+	var data = room_states[room]["containers"][slot_name]
+	data["opened"] = true
+	return data["item"]
+
+# Applies an item's effect. Called when the player takes it out of a container.
+func collect_item(item_id: String):
+	match item_id:
+		"flashlight":
+			has_flashlight = true
+			flashlight_charge = FLASHLIGHT_MAX
+		"battery":
+			battery_count += 1
+	item_collected.emit(item_id)
 
 # ---------- ENTITY STATE ----------
 var entity_active: bool = false
@@ -129,6 +245,8 @@ func reset_run():
 	entity_room_index = -ENTITY_SPAWN_DELAY
 	broken_lights.clear()
 	fork_choice.clear()
+	room_states.clear()          # NEW
+	flashlight_spawned = false   # NEW
 	run_seed = randi()
 	generate_events()
 

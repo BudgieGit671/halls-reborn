@@ -8,9 +8,9 @@ func _ready():
 	gameManager.flashlight_pressed.connect(_on_flashlight_pressed)
 
 # R key: swap in a battery
-func _unhandled_input(event):
-	if event.is_action_pressed("reload_flashlight"):
-		use_battery()
+#func _unhandled_input(event):
+	#if event.is_action_pressed("reload_flashlight"):
+		#use_battery()
 
 func can_use() -> bool:
 	return gameManager.has_flashlight and not player.is_hiding

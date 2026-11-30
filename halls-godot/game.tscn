@@ -10,6 +10,7 @@
 [ext_resource type="AudioStream" uid="uid://v6rqjeieuuo2" path="res://raw_assets/audio/sfx/entities/whisk/jumposcareyo.wav" id="6_eow3j"]
 [ext_resource type="PackedScene" uid="uid://crcmnkr1whpwc" path="res://scenes/rooms/flatlongroom1.tscn" id="6_iotsf"]
 [ext_resource type="Texture2D" uid="uid://cuj0kk1uuadtk" path="res://raw_assets/textures/sprites/entities/whisk/Idle.png" id="6_j5wjh"]
+[ext_resource type="PackedScene" uid="uid://dy2nnpb3n4161" path="res://scenes/cabinet.tscn" id="7_215e1"]
 [ext_resource type="PackedScene" uid="uid://btgg7c2lb4fya" path="res://scenes/gui/hud/hotbar.tscn" id="7_lc2xo"]
 [ext_resource type="Texture2D" uid="uid://b54pbp7fd4333" path="res://raw_assets/textures/sprites/entities/murk/MurkScare.png" id="8_j5wjh"]
 [ext_resource type="AudioStream" uid="uid://ixa3dydgms88" path="res://raw_assets/audio/sfx/entities/murk/murk jumpscare.wav" id="9_vef74"]
@@ -33,6 +34,7 @@ murk_jumpscare_sound = NodePath("JumpscareOverlay/MurkJumpscareSound")
 start_room = ExtResource("2_j5wjh")
 waiting_room = ExtResource("3_vef74")
 room_scenes = Array[PackedScene]([ExtResource("4_hve3p"), ExtResource("5_mfdv2"), ExtResource("6_iotsf")])
+container_scenes = Array[PackedScene]([ExtResource("7_215e1")])
 
 [node name="Darkness" type="CanvasModulate" parent="." unique_id=1293311830]
 z_index = 100

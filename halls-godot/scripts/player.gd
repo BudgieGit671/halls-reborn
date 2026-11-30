@@ -5,7 +5,7 @@ const JUMP_VELOCITY = -500.0
 @export var sfx_door_open: AudioStreamPlayer
 
 var inventory: Array = [
-	{"id": "flashlight", "icon": preload("res://raw_assets/textures/gui/slots/Flashlight.png")}
+	# {"id": "flashlight", "icon": preload("res://raw_assets/textures/gui/slots/Flashlight.png")}
 ]
 @onready var hotbar = $"../HUD/Hotbar"
 # Hiding

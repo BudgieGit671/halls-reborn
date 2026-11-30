@@ -1,29 +1,67 @@
 [gd_scene format=3 uid="uid://dy2nnpb3n4161"]
 
-[ext_resource type="Script" uid="uid://dlehsdqk3u5l5" path="res://scripts/closet.gd" id="1_42ncc"]
-[ext_resource type="Texture2D" uid="uid://bcgptbnuk0nrv" path="res://raw_assets/textures/environment/props/Closet.png" id="2_d2p3p"]
+[ext_resource type="Script" uid="uid://dvgmkvf6vckry" path="res://scenes/container.gd" id="1_jpwin"]
+[ext_resource type="Texture2D" uid="uid://blwh36t4ot5ex" path="res://raw_assets/textures/environment/props/GlassCabinet.png" id="2_42ncc"]
+[ext_resource type="Texture2D" uid="uid://50xijfxjk4yv" path="res://raw_assets/textures/environment/props/GlassCabinetOpen.png" id="3_42ncc"]
 [ext_resource type="Texture2D" uid="uid://bl5752d2qwy1y" path="res://raw_assets/textures/gui/buttons/Interact.png" id="3_r0srf"]
 [ext_resource type="AudioStream" uid="uid://b832lp10plj7n" path="res://raw_assets/audio/sfx/interactions/ClosetIn.wav" id="4_51rl1"]
-[ext_resource type="AudioStream" uid="uid://cmltfuvq0c8mk" path="res://raw_assets/audio/sfx/interactions/ClosetOut.wav" id="5_4vovv"]
+[ext_resource type="Texture2D" uid="uid://bmedps2u7a1l7" path="res://raw_assets/textures/environment/props/GlassCabClosedUp.png" id="4_r0srf"]
+[ext_resource type="Texture2D" uid="uid://ctvkrp02pubsc" path="res://raw_assets/textures/environment/props/GlassCabOpenUp.png" id="5_51rl1"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fkdx4"]
 size = Vector2(20, 17.021278)
 
-[node name="Closet" type="Node2D" unique_id=1920532332]
+[node name="Cabinet" type="Node2D" unique_id=1920532332]
 position = Vector2(0, -89)
 scale = Vector2(1.611, 1.575)
-script = ExtResource("1_42ncc")
-
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=822476244]
-scale = Vector2(0.17823112, 0.17823112)
-texture = ExtResource("2_d2p3p")
+script = ExtResource("1_jpwin")
+manual_item = "flashlight"
+closed_texture = ExtResource("2_42ncc")
+open_texture = ExtResource("3_42ncc")
+glass_closed_texture = ExtResource("4_r0srf")
+glass_open_texture = ExtResource("5_51rl1")
 
 [node name="InteractZone" type="Area2D" parent="." unique_id=469220678]
+scale = Vector2(1, 1.0000001)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractZone" unique_id=487724458]
 position = Vector2(0, 5.9999995)
 scale = Vector2(2.5600002, 5.639999)
 shape = SubResource("RectangleShape2D_fkdx4")
+
+[node name="Back" type="Sprite2D" parent="." unique_id=822476244]
+scale = Vector2(0.17823112, 0.17823112)
+texture = ExtResource("2_42ncc")
+
+[node name="ItemDisplay" type="Sprite2D" parent="." unique_id=913119864]
+scale = Vector2(0.1, 0.1)
+
+[node name="ItemSpots" type="Node2D" parent="." unique_id=1835083857]
+scale = Vector2(1, 1.0000001)
+
+[node name="Spot1" type="Marker2D" parent="ItemSpots" unique_id=1148981355]
+position = Vector2(-13.656115, -17.142857)
+
+[node name="Spot2" type="Marker2D" parent="ItemSpots" unique_id=1893076104]
+position = Vector2(13.656115, -17.142857)
+
+[node name="Spot3" type="Marker2D" parent="ItemSpots" unique_id=1577126388]
+position = Vector2(-13.656, 1)
+
+[node name="Spot4" type="Marker2D" parent="ItemSpots" unique_id=1947844281]
+position = Vector2(13.6561165, 1)
+
+[node name="Spot5" type="Marker2D" parent="ItemSpots" unique_id=487165233]
+position = Vector2(-13.656, 18.2)
+
+[node name="Spot6" type="Marker2D" parent="ItemSpots" unique_id=1588862303]
+position = Vector2(13.6561165, 18.2)
+
+[node name="Glass" type="Sprite2D" parent="." unique_id=1914446616]
+modulate = Color(0.75, 0.75, 0.75, 1)
+position = Vector2(0, -11.42857)
+scale = Vector2(0.10404932, 0.10709505)
+texture = ExtResource("4_r0srf")
 
 [node name="Prompt" type="Sprite2D" parent="." unique_id=351685144]
 light_mask = 2
@@ -32,12 +70,8 @@ position = Vector2(0, -71.746025)
 scale = Vector2(0.2002343, 0.2002343)
 texture = ExtResource("3_r0srf")
 
-[node name="ClosetIn" type="AudioStreamPlayer" parent="." unique_id=1223100392]
+[node name="Open" type="AudioStreamPlayer" parent="." unique_id=1223100392]
 stream = ExtResource("4_51rl1")
-volume_db = -16.0
-
-[node name="ClosetOut" type="AudioStreamPlayer" parent="." unique_id=1764660668]
-stream = ExtResource("5_4vovv")
 volume_db = -16.0
 
 [connection signal="body_entered" from="InteractZone" to="." method="_on_interact_zone_body_entered"]

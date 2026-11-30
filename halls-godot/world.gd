@@ -32,6 +32,7 @@ var whisk_jumpscare_sound: AudioStreamPlayer
 @export var start_room: PackedScene                 # room 000, always the same
 @export var waiting_room: PackedScene
 @export var room_scenes: Array[PackedScene] = []    # pool of random rooms
+@export var container_scenes: Array[PackedScene] = []   # NEW: container variants (drawer, chest...)
 
 # Remembers which room scene belongs to which room number, e.g. { 1: room_a, 2: room_c }
 var room_layout := {}
@@ -137,6 +138,7 @@ func load_room(index: int, spawn_name: String):
 	current_instance = get_room_scene(index).instantiate()
 	current_instance.position = get_room_offset(index)   # NEW: place the room in the world
 	add_child(current_instance)
+	spawn_containers(index)   # NEW
 	var spawn = find_spawn(index, spawn_name)
 	if spawn:
 		player.global_position = spawn.global_position
@@ -160,6 +162,31 @@ func load_room(index: int, spawn_name: String):
 	await fade_in()
 	camera.position_smoothing_enabled = true
 	is_transitioning = false
+
+# NEW: builds this room's containers from the saved registry
+func spawn_containers(index: int):
+	if container_scenes.is_empty():
+		return
+	var slots = current_instance.get_node_or_null("ContainerSlots")
+	if slots == null or slots.get_child_count() == 0:
+		return
+
+	var slot_names := []
+	for s in slots.get_children():
+		slot_names.append(str(s.name))
+
+	# max_containers comes from room.gd on the room's root node (defaults to 1)
+	var max_count = current_instance.get("max_containers")
+	if max_count == null:
+		max_count = 1
+
+	var saved = gameManager.get_room_containers(index, slot_names, max_count, container_scenes.size())
+	for slot_name in saved:
+		var data = saved[slot_name]
+		var container = container_scenes[data["variant"]].instantiate()
+		current_instance.add_child(container)
+		container.global_position = slots.get_node(slot_name).global_position
+		container.setup(index, slot_name)
 
 # Coming back from the right? Spawn at the door on the path the player committed to.
 func find_spawn(index: int, spawn_name: String) -> Node2D:
@@ -431,4 +458,4 @@ func restart_game():
 	player.set_physics_process(true)
 	player.velocity = Vector2.ZERO
 	# load the first room (fades in from black)
-	load_room(gameManager.get_template_for_room(0), "SpawnLeft")
+	load_room(0, "SpawnLeft")   # CHANGED: get_template_for_room no longer exists

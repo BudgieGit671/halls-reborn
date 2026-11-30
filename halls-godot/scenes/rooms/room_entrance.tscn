@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://bexpo2fwsnvw3" path="res://raw_assets/textures/environment/lighting/2d_lights_and_shadows_neutral_point_light.webp" id="2_hy0bw"]
 [ext_resource type="Texture2D" uid="uid://cyf6yn4gynay8" path="res://raw_assets/textures/environment/props/On.png" id="3_0rud8"]
 [ext_resource type="PackedScene" uid="uid://co0yfrlg2sncx" path="res://scenes/door.tscn" id="5_3642o"]
+[ext_resource type="PackedScene" uid="uid://dy2nnpb3n4161" path="res://scenes/cabinet.tscn" id="6_jta2j"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_fkdx4"]
 normal = Vector2(1, 0)
@@ -189,3 +190,6 @@ position = Vector2(-1640, -540)
 
 [node name="BotRight" type="Marker2D" parent="CameraBounds" unique_id=450228169]
 position = Vector2(1639.9999, 540)
+
+[node name="Cabinet" parent="." unique_id=981737708 instance=ExtResource("6_jta2j")]
+position = Vector2(-418.33334, 254.99997)
