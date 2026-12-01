@@ -240,24 +240,22 @@ brightness_amount = 1.25
 metadata/_custom_type_script = "uid://r2vfpprgrgco"
 
 [node name="Invincible" type="CheckButton" parent="Button Manager" unique_id=974093120]
-visible = false
 layout_mode = 0
 offset_left = 550.0
-offset_top = -125.0
+offset_top = 411.00006
 offset_right = 687.0
-offset_bottom = -94.0
+offset_bottom = 442.00006
 scale = Vector2(1.848992, 1.848992)
 offset_transform_enabled = true
 text = "Invincibility"
 alignment = 1
 
 [node name="Jumpscares" type="CheckButton" parent="Button Manager" unique_id=1034916468]
-visible = false
 layout_mode = 0
 offset_left = 439.99997
-offset_top = -68.0
+offset_top = 468.0
 offset_right = 639.0
-offset_bottom = -37.0
+offset_bottom = 499.0
 scale = Vector2(1.8207457, 1.8207457)
 text = "Disable Jumpscares"
 alignment = 1

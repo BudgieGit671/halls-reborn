@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ud8ueheyrm2x"
-path="res://.godot/imported/6.png-33e831cb8c5a4792c6fd1807e8931351.ctex"
+uid="uid://c86ie6fwpqo6j"
+path="res://.godot/imported/stairsUpShort.png-e762d40da1e5d0e283004ead38369a88.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://raw_assets/textures/environment/room layouts/old rooms/6.png"
-dest_files=["res://.godot/imported/6.png-33e831cb8c5a4792c6fd1807e8931351.ctex"]
+source_file="res://raw_assets/textures/environment/room layouts/stairsUpShort.png"
+dest_files=["res://.godot/imported/stairsUpShort.png-e762d40da1e5d0e283004ead38369a88.ctex"]
 
 [params]
 

@@ -2,6 +2,8 @@
 
 [ext_resource type="PackedScene" uid="uid://conw3tuy85t5o" path="res://player.tscn" id="1_80nbo"]
 [ext_resource type="Script" uid="uid://bbn00yoer6d5o" path="res://world.gd" id="1_ryrav"]
+[ext_resource type="PackedScene" uid="uid://d3cbr7dow5yvt" path="res://scenes/rooms/stairsupshort.tscn" id="2_80cx4"]
+[ext_resource type="PackedScene" uid="uid://c4wjt74h7my45" path="res://scenes/rooms/stairsdownshort.tscn" id="2_e8heu"]
 [ext_resource type="PackedScene" uid="uid://er558qr0gt0j" path="res://scenes/rooms/room_entrance.tscn" id="2_j5wjh"]
 [ext_resource type="PackedScene" uid="uid://ccqg4yf7tc765" path="res://scenes/rooms/room_waiting.tscn" id="3_vef74"]
 [ext_resource type="PackedScene" uid="uid://bh7xwtkmb4442" path="res://scenes/rooms/Yroom1.tscn" id="4_hve3p"]
@@ -31,12 +33,12 @@ func _process(delta: float) -> void:
 
 [node name="Game" type="Node2D" unique_id=1637409726 node_paths=PackedStringArray("murk_jumpscare_sound")]
 script = ExtResource("1_ryrav")
-test_room = ExtResource("6_iotsf")
-test_room_index = 2
+test_room = ExtResource("2_e8heu")
+test_room_index = 3
 murk_jumpscare_sound = NodePath("JumpscareOverlay/MurkJumpscareSound")
 start_room = ExtResource("2_j5wjh")
 waiting_room = ExtResource("3_vef74")
-room_scenes = Array[PackedScene]([ExtResource("4_hve3p"), ExtResource("5_mfdv2"), ExtResource("6_iotsf")])
+room_scenes = Array[PackedScene]([ExtResource("4_hve3p"), ExtResource("5_mfdv2"), ExtResource("6_iotsf"), ExtResource("2_80cx4"), ExtResource("2_e8heu")])
 container_scenes = Array[PackedScene]([ExtResource("7_215e1")])
 closet_scenes = Array[PackedScene]([ExtResource("8_7sc4i")])
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cqmltcg6q13xh"
-path="res://.godot/imported/SEWER_2.png-538799abef210b71e951fc72279baca9.ctex"
+uid="uid://w8i0hl6pw0o3"
+path="res://.godot/imported/stairsDownShort.png-28ae9336e54918e08efd94cef143e152.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://raw_assets/textures/environment/room layouts/old rooms/SEWER_2.png"
-dest_files=["res://.godot/imported/SEWER_2.png-538799abef210b71e951fc72279baca9.ctex"]
+source_file="res://raw_assets/textures/environment/room layouts/stairsDownShort.png"
+dest_files=["res://.godot/imported/stairsDownShort.png-28ae9336e54918e08efd94cef143e152.ctex"]
 
 [params]
 

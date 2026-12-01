@@ -1,0 +1,257 @@
+[gd_scene format=3 uid="uid://c4wjt74h7my45"]
+
+[ext_resource type="Script" uid="uid://d1kxh4p6rqvgt" path="res://scenes/rooms/room.gd" id="1_ipiwb"]
+[ext_resource type="Script" uid="uid://gsfnlho78ew3" path="res://scenes/rooms/graphics.gd" id="2_s8qb7"]
+[ext_resource type="Texture2D" uid="uid://dsg5u0fmyw40r" path="res://raw_assets/textures/environment/backgrounds/bluebg.png" id="3_n3q0v"]
+[ext_resource type="Texture2D" uid="uid://dbxofk7fimv1o" path="res://raw_assets/textures/environment/backgrounds/cyanbg.png" id="4_x0hdr"]
+[ext_resource type="Texture2D" uid="uid://ciycix33cj5yo" path="res://raw_assets/textures/environment/backgrounds/greenbg.png" id="5_tcm47"]
+[ext_resource type="Texture2D" uid="uid://ca0sbuligroj" path="res://raw_assets/textures/environment/backgrounds/redbg.png" id="6_pb3fl"]
+[ext_resource type="Texture2D" uid="uid://d4fuct6uatl2v" path="res://raw_assets/textures/environment/backgrounds/yellowbg.png" id="7_415ww"]
+[ext_resource type="Texture2D" uid="uid://dv73ujca5cmr6" path="res://raw_assets/textures/environment/special rooms/Entrance/greenbg.png" id="8_j6ri5"]
+[ext_resource type="Texture2D" uid="uid://w8i0hl6pw0o3" path="res://raw_assets/textures/environment/room layouts/stairsDownShort.png" id="9_ipiwb"]
+[ext_resource type="PackedScene" uid="uid://co0yfrlg2sncx" path="res://scenes/door.tscn" id="10_xj66j"]
+[ext_resource type="Script" uid="uid://d2vi61ohklxor" path="res://scripts/lights.gd" id="11_0geyb"]
+[ext_resource type="AudioStream" uid="uid://bg47ue871g01e" path="res://raw_assets/audio/1.wav" id="12_580sh"]
+[ext_resource type="AudioStream" uid="uid://c6h3ijoeayhu6" path="res://raw_assets/audio/2.wav" id="13_4p73l"]
+[ext_resource type="AudioStream" uid="uid://chws7tufnrkwc" path="res://raw_assets/audio/3.wav" id="14_jvvg2"]
+[ext_resource type="AudioStream" uid="uid://oweaabdxtutd" path="res://raw_assets/audio/4.wav" id="15_a6kj2"]
+[ext_resource type="Texture2D" uid="uid://btqf263qyvttn" path="res://raw_assets/textures/environment/props/Destroyed2.png" id="16_qu6an"]
+[ext_resource type="Texture2D" uid="uid://dyc8hllc244gr" path="res://raw_assets/textures/environment/props/Destroyed3.png" id="17_hmreu"]
+[ext_resource type="AudioStream" uid="uid://dtex2dh26qk4e" path="res://raw_assets/audio/sfx/ambient/Flicker3.wav" id="18_fdf12"]
+[ext_resource type="Texture2D" uid="uid://djl2wfrhu86we" path="res://raw_assets/textures/environment/props/Destroyed1.png" id="19_ngp30"]
+[ext_resource type="Texture2D" uid="uid://cyf6yn4gynay8" path="res://raw_assets/textures/environment/props/On.png" id="20_m1rj8"]
+[ext_resource type="Texture2D" uid="uid://bexpo2fwsnvw3" path="res://raw_assets/textures/environment/lighting/2d_lights_and_shadows_neutral_point_light.webp" id="21_u6tox"]
+[ext_resource type="Script" uid="uid://1rwpyefucqkw" path="res://scenes/rooms/object_slot.gd" id="22_igwhr"]
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_fkdx4"]
+normal = Vector2(1, 0)
+distance = -2.0
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_rr1h5"]
+
+[sub_resource type="SegmentShape2D" id="SegmentShape2D_dqeay"]
+a = Vector2(201.66666, -415)
+b = Vector2(-255, 41.666664)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rr1h5"]
+size = Vector2(598.3334, 50)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_fkdx4"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("19_ngp30")
+}],
+"loop": 1,
+"name": &"off",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("20_m1rj8")
+}],
+"loop": 1,
+"name": &"on",
+"speed": 5.0
+}]
+
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_fkdx4"]
+polygon = PackedVector2Array(-808.3333, 491.66666, -310, 491.66666, 125, 56.666664, 805, 56.666664, 805, 548.3333, -806.6666, 548.3333)
+
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_rr1h5"]
+polygon = PackedVector2Array(-1640, 0, -1051.6666, 0, -594.99994, -456.66666, 6.666748, -456.66666, 6.666748, -511.66666, -1633.3333, -506.66666)
+
+[sub_resource type="Curve2D" id="Curve2D_avgt6"]
+bake_interval = 100.0
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -1720, 150, 0, 0, 0, 0, -1000, 150, 0, 0, 0, 0, -720, -136.66667, 0, 0, 0, 0, -70, -136.66666)
+}
+point_count = 4
+
+[node name="Room" type="Node2D" unique_id=1865269991]
+scale = Vector2(0.6, 0.6)
+script = ExtResource("1_ipiwb")
+max_closets = 4
+closet_layouts = Array[String](["1100", "0011", "1111"])
+container_layouts = Array[String](["1100", "0011"])
+
+[node name="Graphics" type="Node2D" parent="." unique_id=1326794788]
+script = ExtResource("2_s8qb7")
+palette = Array[Texture2D]([ExtResource("3_n3q0v"), ExtResource("4_x0hdr"), ExtResource("5_tcm47"), ExtResource("6_pb3fl"), ExtResource("7_415ww")])
+
+[node name="BG" type="Sprite2D" parent="Graphics" unique_id=1977993705]
+position = Vector2(0, 274)
+texture = ExtResource("8_j6ri5")
+
+[node name="NoBG" type="Sprite2D" parent="Graphics" unique_id=823277888]
+position = Vector2(-1.6665444, 151.66669)
+scale = Vector2(0.71681464, 0.71681464)
+texture = ExtResource("9_ipiwb")
+
+[node name="Prev Door" parent="." unique_id=1920532332 instance=ExtResource("10_xj66j")]
+position = Vector2(-745, -91.66666)
+direction = "left"
+
+[node name="NextDoor" parent="." unique_id=1270001712 instance=ExtResource("10_xj66j")]
+position = Vector2(738.33325, 345)
+
+[node name="Collision" type="StaticBody2D" parent="." unique_id=1388457249]
+scale = Vector2(-1, 1)
+
+[node name="Bottom" type="CollisionShape2D" parent="Collision" unique_id=1814078151]
+position = Vector2(0, 344)
+rotation = 4.712389
+shape = SubResource("WorldBoundaryShape2D_fkdx4")
+
+[node name="Left" type="CollisionShape2D" parent="Collision" unique_id=43934143]
+position = Vector2(-803.33325, 138.33333)
+shape = SubResource("WorldBoundaryShape2D_fkdx4")
+
+[node name="Right" type="CollisionShape2D" parent="Collision" unique_id=1072655172]
+position = Vector2(804.99994, 147)
+rotation = 4.712389
+shape = SubResource("WorldBoundaryShape2D_rr1h5")
+
+[node name="Ceiling" type="CollisionShape2D" parent="Collision" unique_id=1668922656]
+shape = SubResource("SegmentShape2D_dqeay")
+
+[node name="Stairs" type="StaticBody2D" parent="Collision" unique_id=213319281]
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Collision/Stairs" unique_id=2089306940]
+position = Vector2(5.0000205, 127.499985)
+polygon = PackedVector2Array(-236.66667, 219.16667, -201.66667, 219.16667, 236.66664, -219.16666, 201.66664, -219.16666)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Collision/Stairs" unique_id=59030237]
+position = Vector2(505.8333, -66.666664)
+shape = SubResource("RectangleShape2D_rr1h5")
+
+[node name="Lights" type="Node2D" parent="." unique_id=2054569704]
+position = Vector2(913.3333, 0)
+script = ExtResource("11_0geyb")
+break_sounds = Array[AudioStream]([ExtResource("12_580sh"), ExtResource("13_4p73l"), ExtResource("14_jvvg2"), ExtResource("15_a6kj2")])
+broken_texture = Array[Texture2D]([ExtResource("16_qu6an"), ExtResource("17_hmreu")])
+sounds_off = Array[AudioStream]([ExtResource("18_fdf12")])
+sounds_on = Array[AudioStream]([ExtResource("18_fdf12")])
+
+[node name="Light 1" type="AnimatedSprite2D" parent="Lights" unique_id=1588415689 groups=["lights"]]
+position = Vector2(-1557.2456, -326.66666)
+scale = Vector2(0.3942102, 0.3942102)
+sprite_frames = SubResource("SpriteFrames_fkdx4")
+animation = &"on"
+
+[node name="PointLight2D" type="PointLight2D" parent="Lights/Light 1" unique_id=834160622 groups=["lights"]]
+scale = Vector2(6.9364624, 6.9364624)
+color = Color(1, 0.7166667, 0, 1)
+texture = ExtResource("21_u6tox")
+
+[node name="Flicker" type="AudioStreamPlayer2D" parent="Lights/Light 1" unique_id=1288018233]
+stream = ExtResource("18_fdf12")
+
+[node name="Light 2" type="AnimatedSprite2D" parent="Lights" unique_id=1366874379 groups=["lights"]]
+position = Vector2(-1160.579, -326.66666)
+scale = Vector2(0.3942102, 0.3942102)
+sprite_frames = SubResource("SpriteFrames_fkdx4")
+animation = &"on"
+
+[node name="PointLight2D" type="PointLight2D" parent="Lights/Light 2" unique_id=790771173 groups=["lights"]]
+scale = Vector2(6.9364624, 6.9364624)
+color = Color(1, 0.7166667, 0, 1)
+texture = ExtResource("21_u6tox")
+
+[node name="Flicker" type="AudioStreamPlayer2D" parent="Lights/Light 2" unique_id=19598624]
+position = Vector2(4.227844, 0)
+stream = ExtResource("18_fdf12")
+
+[node name="Light 3" type="AnimatedSprite2D" parent="Lights" unique_id=153973337 groups=["lights"]]
+visible = false
+position = Vector2(-913.3333, -91.66666)
+scale = Vector2(0.3942102, 0.3942102)
+sprite_frames = SubResource("SpriteFrames_fkdx4")
+animation = &"on"
+
+[node name="PointLight2D" type="PointLight2D" parent="Lights/Light 3" unique_id=1833515116 groups=["lights"]]
+scale = Vector2(6.9364624, 6.9364624)
+color = Color(1, 0.7166667, 0, 1)
+texture = ExtResource("21_u6tox")
+
+[node name="Flicker" type="AudioStreamPlayer2D" parent="Lights/Light 3" unique_id=1202221833]
+position = Vector2(4.227844, 0)
+stream = ExtResource("18_fdf12")
+
+[node name="Light 4" type="AnimatedSprite2D" parent="Lights" unique_id=1100297840 groups=["lights"]]
+position = Vector2(-648.9123, 113.33334)
+scale = Vector2(0.3942102, 0.3942102)
+sprite_frames = SubResource("SpriteFrames_fkdx4")
+animation = &"on"
+
+[node name="PointLight2D" type="PointLight2D" parent="Lights/Light 4" unique_id=884098859 groups=["lights"]]
+scale = Vector2(6.9364624, 6.9364624)
+color = Color(1, 0.7166667, 0, 1)
+texture = ExtResource("21_u6tox")
+
+[node name="Flicker" type="AudioStreamPlayer2D" parent="Lights/Light 4" unique_id=1799413315]
+position = Vector2(4.227844, 0)
+stream = ExtResource("18_fdf12")
+
+[node name="Light 5" type="AnimatedSprite2D" parent="Lights" unique_id=1264372971 groups=["lights"]]
+position = Vector2(-247.24574, 113.33334)
+scale = Vector2(0.3942102, 0.3942102)
+sprite_frames = SubResource("SpriteFrames_fkdx4")
+animation = &"on"
+frame_progress = 0.6659875
+
+[node name="PointLight2D" type="PointLight2D" parent="Lights/Light 5" unique_id=1848476485 groups=["lights"]]
+scale = Vector2(6.9364624, 6.9364624)
+color = Color(1, 0.7166667, 0, 1)
+texture = ExtResource("21_u6tox")
+
+[node name="Flicker" type="AudioStreamPlayer2D" parent="Lights/Light 5" unique_id=1774826487]
+position = Vector2(4.227844, 0)
+stream = ExtResource("18_fdf12")
+
+[node name="Occluders" type="Node2D" parent="." unique_id=724275975]
+scale = Vector2(-1, 1)
+
+[node name="LightOccluder2D2" type="LightOccluder2D" parent="Occluders" unique_id=1347649118]
+occluder = SubResource("OccluderPolygon2D_fkdx4")
+
+[node name="LightOccluder2D" type="LightOccluder2D" parent="Occluders" unique_id=1673795925]
+position = Vector2(798.33325, 41.666664)
+occluder = SubResource("OccluderPolygon2D_rr1h5")
+
+[node name="SpawnLeft" type="Marker2D" parent="." unique_id=1992166050]
+position = Vector2(-666, -161.66663)
+
+[node name="SpawnRight" type="Marker2D" parent="." unique_id=1196148564]
+position = Vector2(645, 275)
+
+[node name="CameraBounds" type="Node2D" parent="." unique_id=677824290]
+
+[node name="TopLeft" type="Marker2D" parent="CameraBounds" unique_id=1428677843]
+position = Vector2(-804.99994, -421.66666)
+
+[node name="BotRight" type="Marker2D" parent="CameraBounds" unique_id=1151464045]
+position = Vector2(804.99994, 523.3333)
+
+[node name="EntityPath" type="Path2D" parent="." unique_id=369148278]
+position = Vector2(893.3333, 16.666666)
+scale = Vector2(1, -1)
+curve = SubResource("Curve2D_avgt6")
+
+[node name="FurnitureSlots" type="Node2D" parent="." unique_id=633729154]
+
+[node name="Spot1" type="Marker2D" parent="FurnitureSlots" unique_id=2018804581]
+position = Vector2(-543.3333, -91.66663)
+script = ExtResource("22_igwhr")
+
+[node name="Spot2" type="Marker2D" parent="FurnitureSlots" unique_id=1528952765]
+position = Vector2(-344.99997, -91.666664)
+script = ExtResource("22_igwhr")
+
+[node name="Spot5" type="Marker2D" parent="FurnitureSlots" unique_id=767012825]
+position = Vector2(366.66666, 345)
+script = ExtResource("22_igwhr")
+
+[node name="Spot6" type="Marker2D" parent="FurnitureSlots" unique_id=1727232166]
+position = Vector2(564.99994, 344.99997)
+script = ExtResource("22_igwhr")

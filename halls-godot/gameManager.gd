@@ -33,7 +33,7 @@ var flashlight_spawned: bool = false   # true once a container was rolled to hol
 
 # --- container tuning ---
 const CONTAINER_MIN_ROOM: int = 1            # rooms 0 and 1 are fixed, no containers there
-const CONTAINER_ROOM_CHANCE: float = 1.0     # chance a room has any containers at all
+const CONTAINER_ROOM_CHANCE: float = 0.6     # chance a room has any containers at all
 const CONTAINER_FULL_CHANCE: float = 0.25    # chance a container holds an item (else empty)
 const BATTERY_START_ROOM: int = 3            # batteries can't appear before this room
 const BATTERY_WEIGHT: float = 3.0            # how common batteries are among item rolls
@@ -221,14 +221,14 @@ func _ready():
 func generate_events():
 	events.clear()
 	events.resize(100)
-	#place_events(3, 10)    # one Whisk somewhere in rooms 3-10
-	#place_events(11, 17)   # one Whisk somewhere in rooms 11-17
-	#place_events(18,24)
-	#place_events(25,35)
-	#place_events(36,40)
-	#place_events(41,44)
-	#place_events(45,47)
-	#events[3] = "Whisk"  # <- uncomment to test, then delete
+	place_events(3, 10)
+	place_events(11, 17)
+	place_events(18,24)
+	place_events(25,35)
+	place_events(36,40)
+	place_events(41,44)
+	place_events(45,47)
+	events[3] = "Whisk" 
 	#events[2] = "Dark"
 
 func _process(delta):
