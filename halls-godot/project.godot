@@ -35,6 +35,10 @@ gameManager="*uid://ckxmssdqqay81"
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[editor]
+
+movie_writer/movie_file="H:/Videos/Godot Recordings/Recording.avi"
+
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/curved_lines_2d/plugin.cfg")

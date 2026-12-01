@@ -51,4 +51,10 @@ func _physics_process(delta: float) -> void:
 		sprite.play("idle")
 		velocity.x = move_toward(velocity.x, 0, SPEED)
 	move_and_slide()
-	
+
+# Inventory
+
+# Empties the inventory and the hotbar (called when a new run starts)
+func reset_inventory() -> void:
+	inventory.clear()
+	hotbar.refresh(inventory)

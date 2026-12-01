@@ -457,5 +457,6 @@ func restart_game():
 	player.set_hidden(false)
 	player.set_physics_process(true)
 	player.velocity = Vector2.ZERO
+	player.reset_inventory()
 	# load the first room (fades in from black)
 	load_room(0, "SpawnLeft")   # CHANGED: get_template_for_room no longer exists

@@ -172,12 +172,8 @@ func refresh_visibility():
 func set_visual(show_it: bool):
 	sprite.visible = show_it
 	if show_it:
-		$WhiskEffect1.propagate_call("show")
-		$WhiskEffect1.propagate_call("play", ["idle"])
 		idle_sound_close.play()
 	else:
-		$WhiskEffect1.propagate_call("hide")
-		$WhiskEffect1.propagate_call("stop")
 		idle_sound_close.stop()
 
 # ---------- ENDING ----------

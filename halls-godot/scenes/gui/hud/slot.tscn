@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dr4txwdnd0ygs"]
 
 [ext_resource type="Script" uid="uid://1fnc46gyq6kp" path="res://scenes/gui/hud/slot.gd" id="1_kpopo"]
+[ext_resource type="Texture2D" uid="uid://phw1ajyelrbu" path="res://raw_assets/textures/gui/slots/Flashlight.png" id="1_nnykb"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_kpopo"]
 
@@ -30,6 +31,7 @@ theme_override_styles/pressed = SubResource("StyleBoxEmpty_nnykb")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_2uh4n")
 theme_override_styles/disabled = SubResource("StyleBoxEmpty_w8xgv")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_l4dlj")
+icon = ExtResource("1_nnykb")
 expand_icon = true
 script = ExtResource("1_kpopo")
 
@@ -40,3 +42,17 @@ offset_top = 8.0
 offset_right = 52.0
 offset_bottom = 31.0
 label_settings = SubResource("LabelSettings_fkdx4")
+
+[node name="ChargeBar" type="ProgressBar" parent="." unique_id=1934292893]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -33.0
+offset_top = -27.0
+offset_right = 61.17401
+grow_horizontal = 2
+grow_vertical = 0
+scale = Vector2(0.70155674, 0.54421973)

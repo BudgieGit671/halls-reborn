@@ -61,6 +61,13 @@ func get_item_icon(item_id: String) -> Texture2D:
 		return load(path)
 	return null
 
+# 0.0 - 1.0 for items that drain, -1.0 for items that don't
+func get_item_charge(item_id: String) -> float:
+	match item_id:
+		"flashlight":
+			return flashlight_charge / FLASHLIGHT_MAX
+	return -1.0
+
 # Returns this room's containers. Generates and stores them if the room was never visited.
 func get_room_containers(room: int, slot_names: Array, max_count: int, variant_count: int) -> Dictionary:
 	if room_states.has(room):
@@ -245,8 +252,9 @@ func reset_run():
 	entity_room_index = -ENTITY_SPAWN_DELAY
 	broken_lights.clear()
 	fork_choice.clear()
-	room_states.clear()          # NEW
-	flashlight_spawned = false   # NEW
+	room_states.clear()
+	flashlight_spawned = false
+	is_dying = false
 	run_seed = randi()
 	generate_events()
 
