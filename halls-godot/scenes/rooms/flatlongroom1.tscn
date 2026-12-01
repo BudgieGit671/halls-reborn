@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://crcmnkr1whpwc"]
 
 [ext_resource type="Script" uid="uid://gsfnlho78ew3" path="res://scenes/rooms/graphics.gd" id="1_ee1yi"]
+[ext_resource type="Script" uid="uid://d1kxh4p6rqvgt" path="res://scenes/rooms/room.gd" id="1_kswap"]
 [ext_resource type="Texture2D" uid="uid://dsg5u0fmyw40r" path="res://raw_assets/textures/environment/backgrounds/bluebg.png" id="2_3h0n8"]
 [ext_resource type="Texture2D" uid="uid://dbxofk7fimv1o" path="res://raw_assets/textures/environment/backgrounds/cyanbg.png" id="3_2fkdv"]
 [ext_resource type="Texture2D" uid="uid://ciycix33cj5yo" path="res://raw_assets/textures/environment/backgrounds/greenbg.png" id="4_ci8f6"]
@@ -20,8 +21,8 @@
 [ext_resource type="Texture2D" uid="uid://djl2wfrhu86we" path="res://raw_assets/textures/environment/props/Destroyed1.png" id="18_kjgvu"]
 [ext_resource type="Texture2D" uid="uid://cyf6yn4gynay8" path="res://raw_assets/textures/environment/props/On.png" id="19_4bo2v"]
 [ext_resource type="Texture2D" uid="uid://bexpo2fwsnvw3" path="res://raw_assets/textures/environment/lighting/2d_lights_and_shadows_neutral_point_light.webp" id="20_yex81"]
-[ext_resource type="PackedScene" uid="uid://bm2vylofarnwt" path="res://scenes/closet.tscn" id="21_gn3k1"]
 [ext_resource type="Script" uid="uid://b7uoli688t2lj" path="res://scripts/paintings.gd" id="22_apbtg"]
+[ext_resource type="Script" uid="uid://1rwpyefucqkw" path="res://scenes/rooms/object_slot.gd" id="23_kswap"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_fkdx4"]
 normal = Vector2(1, 0)
@@ -60,6 +61,11 @@ point_count = 2
 
 [node name="Room" type="Node2D" unique_id=1865269991]
 scale = Vector2(0.6, 0.6)
+script = ExtResource("1_kswap")
+max_containers = 6
+max_closets = 8
+closet_layouts = Array[String](["11000011", "11011011", "11100111", "00111100", "00011000", "00100100", "11111111"])
+container_layouts = Array[String](["11000011", "11011011", "11100111", "00111100", "00011000", "00100100"])
 
 [node name="Graphics" type="Node2D" parent="." unique_id=1326794788]
 modulate = Color(0.86, 0.86, 0.86, 1)
@@ -310,22 +316,6 @@ position = Vector2(-1639.9999, -96.666664)
 [node name="BotRight" type="Marker2D" parent="CameraBounds" unique_id=1151464045]
 position = Vector2(1639.9999, 540)
 
-[node name="Closet" parent="." unique_id=1821081330 instance=ExtResource("21_gn3k1")]
-position = Vector2(-1230, 254.99997)
-scale = Vector2(1.6107279, 1.5753323)
-
-[node name="Closet2" parent="." unique_id=1807113232 instance=ExtResource("21_gn3k1")]
-position = Vector2(-954.99976, 255)
-scale = Vector2(1.6107279, 1.5753323)
-
-[node name="Closet3" parent="." unique_id=91056152 instance=ExtResource("21_gn3k1")]
-position = Vector2(953.33374, 254.99997)
-scale = Vector2(1.6107279, 1.5753323)
-
-[node name="Closet4" parent="." unique_id=735674216 instance=ExtResource("21_gn3k1")]
-position = Vector2(1226.6669, 255)
-scale = Vector2(1.6107279, 1.5753323)
-
 [node name="EntityPath" type="Path2D" parent="." unique_id=369148278]
 position = Vector2(0, 16.666666)
 curve = SubResource("Curve2D_6dn81")
@@ -343,4 +333,42 @@ position = Vector2(138, 198.333)
 position = Vector2(-137, 198.333)
 
 [node name="PaintingSpot4" type="Marker2D" parent="Paintings" unique_id=848191057]
-position = Vector2(-412, 198.333)
+position = Vector2(-414.99997, 198.333)
+
+[node name="FurnitureSlots" type="Node2D" parent="." unique_id=1836087250]
+
+[node name="Slot1" type="Marker2D" parent="FurnitureSlots" unique_id=1641484484]
+position = Vector2(-1230, 344.99997)
+script = ExtResource("23_kswap")
+
+[node name="Slot2" type="Marker2D" parent="FurnitureSlots" unique_id=2065166554]
+position = Vector2(-955, 344.99997)
+script = ExtResource("23_kswap")
+
+[node name="Slot3" type="Marker2D" parent="FurnitureSlots" unique_id=1985952740]
+position = Vector2(-414.99997, 344.99997)
+script = ExtResource("23_kswap")
+replaces = Array[NodePath]([NodePath("../../Paintings/PaintingSpot4")])
+
+[node name="Slot4" type="Marker2D" parent="FurnitureSlots" unique_id=190868086]
+position = Vector2(-136.66663, 344.99997)
+script = ExtResource("23_kswap")
+replaces = Array[NodePath]([NodePath("../../Paintings/PaintingSpot3")])
+
+[node name="Slot5" type="Marker2D" parent="FurnitureSlots" unique_id=960188718]
+position = Vector2(138.33331, 344.99997)
+script = ExtResource("23_kswap")
+replaces = Array[NodePath]([NodePath("../../Paintings/PaintingSpot2")])
+
+[node name="Slot6" type="Marker2D" parent="FurnitureSlots" unique_id=1738681752]
+position = Vector2(409.99997, 344.99997)
+script = ExtResource("23_kswap")
+replaces = Array[NodePath]([NodePath("../../Paintings/PaintingSpot1")])
+
+[node name="Slot7" type="Marker2D" parent="FurnitureSlots" unique_id=483937515]
+position = Vector2(953.33325, 344.99997)
+script = ExtResource("23_kswap")
+
+[node name="Slot8" type="Marker2D" parent="FurnitureSlots" unique_id=796979686]
+position = Vector2(1226.6665, 344.99997)
+script = ExtResource("23_kswap")

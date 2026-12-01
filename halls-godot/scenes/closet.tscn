@@ -10,15 +10,17 @@
 size = Vector2(20, 17.021278)
 
 [node name="Closet" type="Node2D" unique_id=1920532332]
-position = Vector2(0, -89)
+position = Vector2(0, 7.6293945e-06)
 scale = Vector2(1.611, 1.575)
 script = ExtResource("1_l4o33")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=822476244]
+position = Vector2(0, -56.4015)
 scale = Vector2(0.17823112, 0.17823112)
 texture = ExtResource("2_uj11n")
 
 [node name="InteractZone" type="Area2D" parent="." unique_id=469220678]
+position = Vector2(0, -56.401505)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractZone" unique_id=487724458]
 position = Vector2(0, 5.9999995)
@@ -28,7 +30,7 @@ shape = SubResource("RectangleShape2D_fkdx4")
 [node name="Prompt" type="Sprite2D" parent="." unique_id=351685144]
 light_mask = 2
 z_index = 1000
-position = Vector2(0, -71.746025)
+position = Vector2(0, -128.14752)
 scale = Vector2(0.2002343, 0.2002343)
 texture = ExtResource("3_cgwhh")
 

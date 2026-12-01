@@ -10,6 +10,10 @@ extends Node2D
 @onready var jumpscare_background = $JumpscareOverlay/JumpscareBackground
 @onready var darkness = $Darkness
 @onready var murk_darkness = $MurkLayer/MurkDarkness
+
+@export var test_room: PackedScene          # leave empty for normal play
+@export var test_room_index: int = -1       # which room number gets it (-1 = off)
+
 # MURK
 
 const MURK_SCENE = preload("res://murk.tscn")
@@ -33,7 +37,7 @@ var whisk_jumpscare_sound: AudioStreamPlayer
 @export var waiting_room: PackedScene
 @export var room_scenes: Array[PackedScene] = []    # pool of random rooms
 @export var container_scenes: Array[PackedScene] = []   # NEW: container variants (drawer, chest...)
-
+@export var closet_scenes: Array[PackedScene] = []
 # Remembers which room scene belongs to which room number, e.g. { 1: room_a, 2: room_c }
 var room_layout := {}
 var path_cache := {}     # remembers each room scene's Whisk path points
@@ -78,6 +82,10 @@ func ambient_sound(index):
 
 # Picks randomly the FIRST time an index is reached, then always returns the same room
 func get_room_scene(index: int) -> PackedScene:
+	if test_room != null and index == test_room_index:
+		return test_room
+	if index == 0:
+		return start_room
 	if index == 0:
 		return start_room
 	if index == 1:
@@ -138,7 +146,7 @@ func load_room(index: int, spawn_name: String):
 	current_instance = get_room_scene(index).instantiate()
 	current_instance.position = get_room_offset(index)   # NEW: place the room in the world
 	add_child(current_instance)
-	spawn_containers(index)   # NEW
+	spawn_furniture(index)   # NEW
 	var spawn = find_spawn(index, spawn_name)
 	if spawn:
 		player.global_position = spawn.global_position
@@ -164,30 +172,64 @@ func load_room(index: int, spawn_name: String):
 	is_transitioning = false
 
 # NEW: builds this room's containers from the saved registry
-func spawn_containers(index: int):
-	if container_scenes.is_empty():
-		return
-	var slots = current_instance.get_node_or_null("ContainerSlots")
-	if slots == null or slots.get_child_count() == 0:
+func spawn_furniture(index: int):
+	var slots_node = current_instance.get_node_or_null("FurnitureSlots")
+	if slots_node == null or slots_node.get_child_count() == 0:
 		return
 
-	var slot_names := []
-	for s in slots.get_children():
-		slot_names.append(str(s.name))
+	# describe every marker; the index in this list is the slot number
+	var slots := []
+	for s in slots_node.get_children():
+		var min_room = s.get("min_room")
+		var allowed = s.get("allowed")
+		if allowed == null:
+			allowed = 0   # BOTH
+		slots.append({
+			"name": str(s.name),
+			"available": min_room == null or index >= min_room,
+			"allows_closet": allowed != 2,      # not CONTAINER_ONLY
+			"allows_container": allowed != 1,   # not CLOSET_ONLY
+		})
 
-	# max_containers comes from room.gd on the room's root node (defaults to 1)
-	var max_count = current_instance.get("max_containers")
-	if max_count == null:
-		max_count = 1
+	var closet_layouts = current_instance.get("closet_layouts")
+	var container_layouts = current_instance.get("container_layouts")
+	if closet_layouts == null: closet_layouts = []
+	if container_layouts == null: container_layouts = []
 
-	var saved = gameManager.get_room_containers(index, slot_names, max_count, container_scenes.size())
-	for slot_name in saved:
-		var data = saved[slot_name]
+	var saved = gameManager.get_room_furniture(index, slots, closet_layouts, container_layouts,
+		closet_scenes.size(), container_scenes.size())
+
+	for slot_name in saved["closets"]:
+		if closet_scenes.is_empty():
+			break
+		var marker = slots_node.get_node(slot_name)
+		var closet = closet_scenes[saved["closets"][slot_name]["variant"]].instantiate()
+		current_instance.add_child(closet)
+		closet.global_position = marker.global_position
+		if closet.has_method("place_prompt"):
+			closet.place_prompt()
+		_clear_replaced(marker)
+
+	for slot_name in saved["containers"]:
+		if container_scenes.is_empty():
+			break
+		var data = saved["containers"][slot_name]
+		var marker = slots_node.get_node(slot_name)
 		var container = container_scenes[data["variant"]].instantiate()
 		current_instance.add_child(container)
-		container.global_position = slots.get_node(slot_name).global_position
+		container.global_position = marker.global_position
 		container.setup(index, slot_name)
+		_clear_replaced(marker)
 
+# deletes whatever a slot replaces (a painting marker, for example)
+func _clear_replaced(marker: Node):
+	var replaces = marker.get("replaces")
+	if replaces:
+		for path in replaces:
+			var node = marker.get_node_or_null(path)
+			if node:
+				node.hide()
+				node.queue_free()
 # Coming back from the right? Spawn at the door on the path the player committed to.
 func find_spawn(index: int, spawn_name: String) -> Node2D:
 	if spawn_name == "SpawnRight" and gameManager.fork_choice.has(index):

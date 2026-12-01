@@ -33,10 +33,14 @@ var flashlight_spawned: bool = false   # true once a container was rolled to hol
 
 # --- container tuning ---
 const CONTAINER_MIN_ROOM: int = 1            # rooms 0 and 1 are fixed, no containers there
-const CONTAINER_ROOM_CHANCE: float = 0.6     # chance a room has any containers at all
+const CONTAINER_ROOM_CHANCE: float = 1.0     # chance a room has any containers at all
 const CONTAINER_FULL_CHANCE: float = 0.25    # chance a container holds an item (else empty)
 const BATTERY_START_ROOM: int = 3            # batteries can't appear before this room
 const BATTERY_WEIGHT: float = 3.0            # how common batteries are among item rolls
+# --- closet + layout tuning ---
+const CLOSET_MIN_ROOM: int = 1
+const CLOSET_ROOM_CHANCE: float = 1.0
+const LAYOUT_FALLOFF: float = 0.5   # each extra "1" in a layout multiplies its weight by this
 
 # icons used by the hotbar. Change the paths to your own images.
 const ITEM_ICONS := {
@@ -68,38 +72,78 @@ func get_item_charge(item_id: String) -> float:
 			return flashlight_charge / FLASHLIGHT_MAX
 	return -1.0
 
-# Returns this room's containers. Generates and stores them if the room was never visited.
-func get_room_containers(room: int, slot_names: Array, max_count: int, variant_count: int) -> Dictionary:
+func _parse_layout(text: String) -> Dictionary:
+	var parts = text.strip_edges().split(":")
+	var bits: String = parts[0]
+	var ones = bits.count("1")
+	var weight = float(parts[1]) if parts.size() > 1 else pow(LAYOUT_FALLOFF, maxi(ones - 1, 0))
+	return {"bits": bits, "weight": weight, "ones": ones}
+
+# Picks one valid layout (weighted). kind is "closet" or "container".
+# taken = slot names already used by something with priority.
+func _pick_layout(rng: RandomNumberGenerator, layouts: Array, slots: Array, kind: String, taken: Dictionary) -> String:
+	var options := []
+	var total := 0.0
+	for text in layouts:
+		var l = _parse_layout(text)
+		if l["ones"] == 0 or l["bits"].length() != slots.size():
+			continue
+		var ok = true
+		for i in l["bits"].length():
+			if l["bits"][i] != "1":
+				continue
+			var s = slots[i]
+			if not s["available"] or not s["allows_" + kind] or taken.has(s["name"]):
+				ok = false
+				break
+		if ok:
+			options.append(l)
+			total += l["weight"]
+	if options.is_empty():
+		return ""
+	var roll = rng.randf() * total
+	for l in options:
+		roll -= l["weight"]
+		if roll <= 0.0:
+			return l["bits"]
+	return options[-1]["bits"]
+
+# Generates (once) and returns this room's closets and containers.
+func get_room_furniture(room: int, slots: Array, closet_layouts: Array, container_layouts: Array,
+		closet_variants: int, container_variants: int) -> Dictionary:
 	if room_states.has(room):
-		return room_states[room]["containers"]
+		return room_states[room]
 
 	var rng = RandomNumberGenerator.new()
-	rng.seed = hash([run_seed, room, "containers"])
-	var result := {}
+	rng.seed = hash([run_seed, room, "furniture"])
+	var closets := {}
+	var containers := {}
 
-	if room >= CONTAINER_MIN_ROOM and max_count > 0 and not slot_names.is_empty() \
-			and rng.randf() < CONTAINER_ROOM_CHANCE:
-		var count = rng.randi_range(1, mini(max_count, slot_names.size()))
-		# shuffle the slots so different ones get used each room
-		var pool = slot_names.duplicate()
-		for i in range(pool.size() - 1, 0, -1):
-			var j = rng.randi_range(0, i)
-			var tmp = pool[i]
-			pool[i] = pool[j]
-			pool[j] = tmp
-		for i in count:
+	# closets first: they have priority
+	if room >= CLOSET_MIN_ROOM and rng.randf() < CLOSET_ROOM_CHANCE:
+		var bits = _pick_layout(rng, closet_layouts, slots, "closet", {})
+		for i in bits.length():
+			if bits[i] == "1":
+				closets[slots[i]["name"]] = {"variant": rng.randi() % maxi(closet_variants, 1)}
+
+	# containers only get the slots the closets left free
+	if room >= CONTAINER_MIN_ROOM and rng.randf() < CONTAINER_ROOM_CHANCE:
+		var bits = _pick_layout(rng, container_layouts, slots, "container", closets)
+		for i in bits.length():
+			if bits[i] != "1":
+				continue
 			var item := ""
 			if rng.randf() < CONTAINER_FULL_CHANCE:
 				item = _roll_container_item(rng, room)
-			result[pool[i]] = {
+			containers[slots[i]["name"]] = {
 				"item": item,
 				"opened": false,
-				"variant": rng.randi() % maxi(variant_count, 1),
+				"variant": rng.randi() % maxi(container_variants, 1),
 				"spot": rng.randi(),
 			}
 
-	room_states[room] = {"containers": result}
-	return result
+	room_states[room] = {"closets": closets, "containers": containers}
+	return room_states[room]
 
 # Decides WHAT a full container holds
 func _roll_container_item(rng: RandomNumberGenerator, room: int) -> String:
@@ -177,15 +221,15 @@ func _ready():
 func generate_events():
 	events.clear()
 	events.resize(100)
-	place_events(3, 10)    # one Whisk somewhere in rooms 3-10
-	place_events(11, 17)   # one Whisk somewhere in rooms 11-17
-	place_events(18,24)
-	place_events(25,35)
-	place_events(36,40)
-	place_events(41,44)
-	place_events(45,47)
-	events[3] = "Whisk"  # <- uncomment to test, then delete
-	events[2] = "Dark"
+	#place_events(3, 10)    # one Whisk somewhere in rooms 3-10
+	#place_events(11, 17)   # one Whisk somewhere in rooms 11-17
+	#place_events(18,24)
+	#place_events(25,35)
+	#place_events(36,40)
+	#place_events(41,44)
+	#place_events(45,47)
+	#events[3] = "Whisk"  # <- uncomment to test, then delete
+	#events[2] = "Dark"
 
 func _process(delta):
 	if flicker_time_left > 0.0:

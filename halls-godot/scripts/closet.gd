@@ -7,6 +7,8 @@ var tween: Tween
 
 func _ready():
 	prompt.visible = false
+
+func place_prompt():
 	PromptUtil.lift(prompt, self)
 
 func _on_interact_zone_body_entered(body):

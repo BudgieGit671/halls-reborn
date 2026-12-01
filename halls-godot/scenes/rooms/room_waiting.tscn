@@ -311,7 +311,7 @@ position = Vector2(-1639.9999, -96.666664)
 position = Vector2(1639.9999, 540)
 
 [node name="Closet" parent="." unique_id=1821081330 instance=ExtResource("6_6dn81")]
-position = Vector2(-480.00003, 254.99998)
+position = Vector2(-480.00003, 344.99994)
 scale = Vector2(1.6107279, 1.5753323)
 
 [node name="EntityPath" type="Path2D" parent="." unique_id=369148278]

@@ -7,12 +7,18 @@
 [ext_resource type="AudioStream" uid="uid://b832lp10plj7n" path="res://raw_assets/audio/sfx/interactions/ClosetIn.wav" id="4_51rl1"]
 [ext_resource type="Texture2D" uid="uid://bmedps2u7a1l7" path="res://raw_assets/textures/environment/props/GlassCabClosedUp.png" id="4_r0srf"]
 [ext_resource type="Texture2D" uid="uid://ctvkrp02pubsc" path="res://raw_assets/textures/environment/props/GlassCabOpenUp.png" id="5_51rl1"]
+[ext_resource type="Texture2D" uid="uid://hybck3brf6xt" path="res://raw_assets/textures/environment/props/wine-glass-wine-svgrepo-com.svg" id="6_51rl1"]
+[ext_resource type="Texture2D" uid="uid://c411wy37nriwy" path="res://raw_assets/textures/environment/props/redwinebottle1.svg" id="7_7jc0o"]
+[ext_resource type="Texture2D" uid="uid://bq5smkcd2h5hm" path="res://raw_assets/textures/environment/props/redwinebottles2.svg" id="8_gqmnr"]
+[ext_resource type="Texture2D" uid="uid://dihqpkfnd6hkb" path="res://raw_assets/textures/environment/props/whitebowl1.svg" id="9_drrvb"]
+[ext_resource type="Texture2D" uid="uid://baoh1mukmlh3n" path="res://raw_assets/textures/environment/props/whitebowls2.svg" id="10_o2g1p"]
+[ext_resource type="Texture2D" uid="uid://d2g571n6twjam" path="res://raw_assets/textures/environment/props/whitebowls3.svg" id="11_15u1n"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fkdx4"]
 size = Vector2(20, 17.021278)
 
 [node name="Cabinet" type="Node2D" unique_id=1920532332]
-position = Vector2(0, -89)
+position = Vector2(0, 7.6293945e-06)
 scale = Vector2(1.611, 1.575)
 script = ExtResource("1_jpwin")
 manual_item = "flashlight"
@@ -20,8 +26,11 @@ closed_texture = ExtResource("2_42ncc")
 open_texture = ExtResource("3_42ncc")
 glass_closed_texture = ExtResource("4_r0srf")
 glass_open_texture = ExtResource("5_51rl1")
+prop_textures = Array[Texture2D]([ExtResource("6_51rl1"), ExtResource("7_7jc0o"), ExtResource("8_gqmnr"), ExtResource("9_drrvb"), ExtResource("10_o2g1p"), ExtResource("11_15u1n")])
+prop_max_size = Vector2(16, 14.5)
 
 [node name="InteractZone" type="Area2D" parent="." unique_id=469220678]
+position = Vector2(0, -56.4015)
 scale = Vector2(1, 1.0000001)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractZone" unique_id=487724458]
@@ -30,13 +39,19 @@ scale = Vector2(2.5600002, 5.639999)
 shape = SubResource("RectangleShape2D_fkdx4")
 
 [node name="Back" type="Sprite2D" parent="." unique_id=822476244]
+position = Vector2(0, -56.4015)
 scale = Vector2(0.17823112, 0.17823112)
 texture = ExtResource("2_42ncc")
 
+[node name="Props" type="Node2D" parent="." unique_id=2091949722]
+scale = Vector2(1, 1.0000001)
+
 [node name="ItemDisplay" type="Sprite2D" parent="." unique_id=913119864]
+position = Vector2(0, -56.4015)
 scale = Vector2(0.1, 0.1)
 
 [node name="ItemSpots" type="Node2D" parent="." unique_id=1835083857]
+position = Vector2(0, -56.4015)
 scale = Vector2(1, 1.0000001)
 
 [node name="Spot1" type="Marker2D" parent="ItemSpots" unique_id=1148981355]
@@ -59,14 +74,14 @@ position = Vector2(13.6561165, 18.2)
 
 [node name="Glass" type="Sprite2D" parent="." unique_id=1914446616]
 modulate = Color(0.75, 0.75, 0.75, 1)
-position = Vector2(0, -11.42857)
+position = Vector2(0, -67.83007)
 scale = Vector2(0.10404932, 0.10709505)
 texture = ExtResource("4_r0srf")
 
 [node name="Prompt" type="Sprite2D" parent="." unique_id=351685144]
 light_mask = 2
 z_index = 1000
-position = Vector2(0, -71.746025)
+position = Vector2(0, -128.14752)
 scale = Vector2(0.2002343, 0.2002343)
 texture = ExtResource("3_r0srf")
 

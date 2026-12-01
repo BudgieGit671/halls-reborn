@@ -192,4 +192,4 @@ position = Vector2(-1640, -540)
 position = Vector2(1639.9999, 540)
 
 [node name="Cabinet" parent="." unique_id=981737708 instance=ExtResource("6_jta2j")]
-position = Vector2(-418.33334, 254.99997)
+position = Vector2(-418.33334, 345)

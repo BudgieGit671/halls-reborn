@@ -4,6 +4,9 @@ extends Node2D
 @export var open_texture: Texture2D
 @export var glass_closed_texture: Texture2D
 @export var glass_open_texture: Texture2D
+@export var prop_textures: Array[Texture2D] = []   # decorative props for this container type
+@export_range(0.0, 1.0) var prop_chance := 0.6     # chance each free spot gets a prop
+@export var prop_max_size := Vector2(32, 32)        # props are shrunk to fit this box
 @onready var item_sprite = $ItemDisplay
 @onready var prompt = $Prompt
 var room_index := -1
@@ -38,14 +41,49 @@ func setup(room: int, slot: String):
 	item_sprite.texture = gameManager.get_item_world_texture(item)
 	item_sprite.centered = true
 	# shift the texture up by half its height, so its BOTTOM edge sits on the node's origin
-	item_sprite.offset = Vector2(0, -item_sprite.texture.get_height() / 2.0)
+	
 	if item_sprite.visible:
 		item_sprite.texture = gameManager.get_item_world_texture(item)
+		item_sprite.offset = Vector2(0, -item_sprite.texture.get_height() / 2.0)
 		var spots = $ItemSpots.get_children()
 		if not spots.is_empty():
 			# same saved number + same spot count = same spot every visit
 			var spot = spots[data["spot"] % spots.size()]
-			item_sprite.position = spot.position
+			item_sprite.global_position = spot.global_position
+	spawn_props(data)
+
+# Which spot the item uses. Must match the formula used in setup().
+func get_item_spot_index(data: Dictionary, spot_count: int) -> int:
+	if data["item"] == "" or spot_count == 0:
+		return -1   # empty container: no spot is reserved
+	return data["spot"] % spot_count
+
+func spawn_props(data: Dictionary) -> void:
+	for old in $Props.get_children():
+		old.queue_free()
+	if prop_textures.is_empty():
+		return
+
+	var spots = $ItemSpots.get_children()
+	var item_spot = get_item_spot_index(data, spots.size())
+
+	# seeded from the saved number, so the same props show on every visit
+	var rng = RandomNumberGenerator.new()
+	rng.seed = hash([data["spot"], "props"])
+
+	for i in spots.size():
+		var roll = rng.randf()   # always roll, so one spot doesn't shift the others
+		var tex = prop_textures[rng.randi() % prop_textures.size()]
+		if i == item_spot or roll > prop_chance:
+			continue   # the item's spot stays clear, other spots may stay empty
+
+		var prop = Sprite2D.new()
+		prop.texture = tex
+		var fit = min(prop_max_size.x / tex.get_width(), prop_max_size.y / tex.get_height())
+		prop.scale = Vector2(fit, fit)
+		prop.offset = Vector2(0, -tex.get_height() / 2.0)   # bottom edge on the marker
+		$Props.add_child(prop)
+		prop.global_position = spots[i].global_position
 
 # If World never called setup(), this container was placed by hand in the room
 func _check_manual():

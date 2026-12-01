@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://cqgri1thpvkjv"]
 
+[ext_resource type="Script" uid="uid://d1kxh4p6rqvgt" path="res://scenes/rooms/room.gd" id="1_4p8oy"]
 [ext_resource type="Script" uid="uid://gsfnlho78ew3" path="res://scenes/rooms/graphics.gd" id="1_i0vv1"]
 [ext_resource type="Texture2D" uid="uid://dsg5u0fmyw40r" path="res://raw_assets/textures/environment/backgrounds/bluebg.png" id="2_nrfi8"]
 [ext_resource type="Texture2D" uid="uid://dbxofk7fimv1o" path="res://raw_assets/textures/environment/backgrounds/cyanbg.png" id="3_c718c"]
@@ -20,7 +21,6 @@
 [ext_resource type="Texture2D" uid="uid://djl2wfrhu86we" path="res://raw_assets/textures/environment/props/Destroyed1.png" id="18_q6145"]
 [ext_resource type="Texture2D" uid="uid://cyf6yn4gynay8" path="res://raw_assets/textures/environment/props/On.png" id="19_cvmfb"]
 [ext_resource type="Texture2D" uid="uid://bexpo2fwsnvw3" path="res://raw_assets/textures/environment/lighting/2d_lights_and_shadows_neutral_point_light.webp" id="20_hxn5t"]
-[ext_resource type="PackedScene" uid="uid://bm2vylofarnwt" path="res://scenes/closet.tscn" id="21_2t7j3"]
 [ext_resource type="Script" uid="uid://b7uoli688t2lj" path="res://scripts/paintings.gd" id="22_idugv"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_fkdx4"]
@@ -60,6 +60,10 @@ point_count = 2
 
 [node name="Room" type="Node2D" unique_id=1865269991]
 scale = Vector2(0.6, 0.6)
+script = ExtResource("1_4p8oy")
+max_closets = 4
+closet_layouts = Array[String](["1111", "1001", "0110"])
+container_layouts = Array[String](["0110", "1001", "1111"])
 
 [node name="Graphics" type="Node2D" parent="." unique_id=1326794788]
 modulate = Color(0.86, 0.86, 0.86, 1)
@@ -185,22 +189,6 @@ position = Vector2(-671.6666, -201.66666)
 [node name="BotRight" type="Marker2D" parent="CameraBounds" unique_id=1151464045]
 position = Vector2(668.3333, 546.6666)
 
-[node name="Closet" parent="." unique_id=1821081330 instance=ExtResource("21_2t7j3")]
-position = Vector2(-138.33334, 254.99994)
-scale = Vector2(1.6107279, 1.5753323)
-
-[node name="Closet2" parent="." unique_id=150908730 instance=ExtResource("21_2t7j3")]
-position = Vector2(136.66666, 254.99994)
-scale = Vector2(1.6107279, 1.5753323)
-
-[node name="Closet3" parent="." unique_id=437935071 instance=ExtResource("21_2t7j3")]
-position = Vector2(403.33334, 254.99994)
-scale = Vector2(1.6107279, 1.5753323)
-
-[node name="Closet4" parent="." unique_id=1820621408 instance=ExtResource("21_2t7j3")]
-position = Vector2(-406.66672, 254.99994)
-scale = Vector2(1.6107279, 1.5753323)
-
 [node name="EntityPath" type="Path2D" parent="." unique_id=369148278]
 position = Vector2(0, 16.666666)
 curve = SubResource("Curve2D_6dn81")
@@ -216,3 +204,17 @@ position = Vector2(0, 158.33333)
 
 [node name="PaintingSpot3" type="Marker2D" parent="Paintings" unique_id=2066327817]
 position = Vector2(-275, 158.33333)
+
+[node name="FurnitureSlots" type="Node2D" parent="." unique_id=909707706]
+
+[node name="Slot1" type="Marker2D" parent="FurnitureSlots" unique_id=1669377045]
+position = Vector2(-406.66663, 345)
+
+[node name="Slot2" type="Marker2D" parent="FurnitureSlots" unique_id=1670083837]
+position = Vector2(-138.33331, 344.99997)
+
+[node name="Slot3" type="Marker2D" parent="FurnitureSlots" unique_id=920632158]
+position = Vector2(136.66669, 345)
+
+[node name="Slot4" type="Marker2D" parent="FurnitureSlots" unique_id=570219571]
+position = Vector2(403.3333, 344.99997)
