@@ -36,7 +36,7 @@ func _on_button_pressed() -> void:
 		#tween.tween_property(button,"modulate", target_color, anim_duration)
 	if scale_multiplier:
 		var target_scale = original_scale * scale_multiplier
-		tween.tween_property(button,"scale", original_scale, anim_duration).from(target_scale)
+		tween.tween_property(button,"scale", original_scale, anim_duration / 2).from(target_scale)
 func _on_mouse_hovered(hovered: bool) -> void:
 	reset_tween()
 	if move_x_amount:

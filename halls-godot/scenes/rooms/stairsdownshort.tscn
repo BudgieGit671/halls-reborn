@@ -228,10 +228,10 @@ position = Vector2(645, 275)
 [node name="CameraBounds" type="Node2D" parent="." unique_id=677824290]
 
 [node name="TopLeft" type="Marker2D" parent="CameraBounds" unique_id=1428677843]
-position = Vector2(-804.99994, -421.66666)
+position = Vector2(-806.6666, -421.66666)
 
 [node name="BotRight" type="Marker2D" parent="CameraBounds" unique_id=1151464045]
-position = Vector2(804.99994, 523.3333)
+position = Vector2(800, 563.3333)
 
 [node name="EntityPath" type="Path2D" parent="." unique_id=369148278]
 position = Vector2(893.3333, 16.666666)

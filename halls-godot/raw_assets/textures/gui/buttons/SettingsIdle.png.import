@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dttlly0fg2o7d"
-path="res://.godot/imported/PlayIdle.png-0f0c6b41f71ce3deb842db42e270ff0d.ctex"
+uid="uid://1bv326i02plu"
+path="res://.godot/imported/SettingsIdle.png-ae8b16fce7605aca11bd1b64e2f9cbdf.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://raw_assets/textures/gui/buttons/PlayIdle.png"
-dest_files=["res://.godot/imported/PlayIdle.png-0f0c6b41f71ce3deb842db42e270ff0d.ctex"]
+source_file="res://raw_assets/textures/gui/buttons/SettingsIdle.png"
+dest_files=["res://.godot/imported/SettingsIdle.png-ae8b16fce7605aca11bd1b64e2f9cbdf.ctex"]
 
 [params]
 

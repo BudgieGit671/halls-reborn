@@ -3,15 +3,39 @@ extends Node2D
 @export var menu_music: AudioStream
 @onready var flash: ColorRect = $Flash
 @onready var thunder: AudioStreamPlayer = $ThunderSounds
+@onready var rain_particles: GPUParticles2D = $RainParticles
+
+@onready var main_menu: Control = $MainMenu
+@onready var settings_menu: Control = $SettingsMenu
+@onready var trans_blocker: ColorRect = $TransBlocker
+@onready var title: TextureRect = $Title
+
+
+var transitioning: bool = false
 var _last_index := -1
-# Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	gameManager.play_music(menu_music)
+	
+	title.visible = true
+	title.modulate.a = 1.0
+	
+	main_menu.visible = true
+	main_menu.modulate.a = 1.0
+	
+	settings_menu.visible = false
+	settings_menu.modulate.a = 1.0
+	
+	trans_blocker.visible = false
+	transitioning = false
+	
 	flash.visible = true
 	flash.modulate.a = 0.0
+	
+	$SettingsMenu/VBoxContainer/Invincible.button_pressed = gameManager.invincible
+	$SettingsMenu/VBoxContainer/Jumpscares.button_pressed = gameManager.jumpscares_disabled
+	$SettingsMenu/VBoxContainer/Interactions.button_pressed = gameManager.indicators_disabled
 	_thunder_loop()
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	pass
 
@@ -21,7 +45,6 @@ func _thunder_loop() -> void:
 		_strike()
 
 func _strike() -> void:
-	# Flicker: quick uneven pulses, then a slow fade out
 	var tween := create_tween()
 	tween.tween_property(flash, "modulate:a", 0.7, 0.04)
 	tween.tween_property(flash, "modulate:a", 0.1, 0.06)
@@ -46,9 +69,73 @@ func _pick_random_sound() -> void:
 	_last_index = index
 	thunder.stream = thunder_sounds[index]
 
+
+func show_main_menu() -> void:
+	if transitioning:
+		return
+
+	transitioning = true
+
+	trans_blocker.visible = true
+	title.visible = true
+	main_menu.visible = true
+
+	main_menu.modulate.a = 0.0
+	title.modulate.a = 0.0
+
+	var tween = get_tree().create_tween()
+	tween.set_parallel(true)
+	tween.set_trans(Tween.TRANS_CUBIC)
+	tween.set_ease(Tween.EASE_IN_OUT)
+
+	tween.tween_property(settings_menu, "modulate:a", 0.0, 0.5)
+	await tween.finished
+	
+	var fade_in = get_tree().create_tween()
+	fade_in.tween_property(title, "modulate:a", 1.0, 0.5)
+	fade_in.tween_property(main_menu, "modulate:a", 1.0, 0.5)
+
+	await fade_in.finished
+
+	settings_menu.visible = false
+	trans_blocker.visible = false
+	transitioning = false
+
+
+func show_settings_menu() -> void:
+	if transitioning:
+		return
+
+	transitioning = true
+
+	trans_blocker.visible = true
+
+	settings_menu.visible = true
+	settings_menu.modulate.a = 0.0
+
+	var tween = get_tree().create_tween()
+	tween.set_parallel(true)
+	tween.set_trans(Tween.TRANS_CUBIC)
+	tween.set_ease(Tween.EASE_IN_OUT)
+
+	tween.tween_property(main_menu, "modulate:a", 0.0, 0.5)
+	tween.tween_property(title, "modulate:a", 0.0, 0.5)
+	await tween.finished
+	
+	var fade_in = get_tree().create_tween()
+	fade_in.tween_property(settings_menu, "modulate:a", 1.0, 0.5)
+
+	await fade_in.finished
+
+	title.visible = false
+	main_menu.visible = false
+	
+	trans_blocker.visible = false
+	transitioning = false
+
 func _on_play_pressed() -> void:
 	$ButtonPress.play()
-	$"Button Manager/Play".disabled = true  # prevent double clicks
+	$"MainMenu/Play".disabled = true  # prevent double clicks
 	gameManager.fade_out_music(5.0)
 	get_tree().change_scene_to_file("res://scenes/gui/loadingscreen.tscn")
 
@@ -62,6 +149,20 @@ func _on_quit_pressed() -> void:
 
 func _on_invincible_toggled(toggled_on: bool) -> void:
 	gameManager.invincible = toggled_on
+	gameManager.save_settings()
 
 func _on_jumpscares_toggled(toggled_on: bool) -> void:
 	gameManager.jumpscares_disabled = toggled_on
+	gameManager.save_settings()
+
+func _on_settings_pressed() -> void:
+	show_settings_menu()
+
+
+func _on_back_pressed() -> void:
+	show_main_menu()
+
+
+func _on_interactions_toggled(toggled_on: bool) -> void:
+	gameManager.indicators_disabled = toggled_on
+	gameManager.save_settings()

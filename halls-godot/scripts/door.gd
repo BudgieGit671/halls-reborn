@@ -45,7 +45,7 @@ func _on_interact_zone_body_entered(body):
 		return
 	if body.is_in_group("player"):
 		player_nearby = true
-		prompt.visible = true
+		prompt.visible = true if gameManager.indicators_disabled == false else false
 		start_pulse()
 
 func _on_interact_zone_body_exited(body):
@@ -64,6 +64,8 @@ func _input(event):
 			gameManager.door_opened.emit(direction)
 
 func start_pulse():
+	if gameManager.indicators_disabled:
+		return
 	if tween:
 		tween.kill()
 	tween = create_tween()
@@ -72,6 +74,8 @@ func start_pulse():
 	tween.tween_property(prompt, "modulate:a", 1.0, 0.6)
 
 func stop_pulse():
+	if gameManager.indicators_disabled:
+		return
 	if tween:
 		tween.kill()
 	prompt.modulate.a = 1.0

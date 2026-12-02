@@ -12,9 +12,12 @@ var current_room_index: int = 0
 var max_room_reached: int = 0
 var invincible: bool = false
 var jumpscares_disabled: bool = false
+var indicators_disabled: bool = false
 var is_dying = false
 var FAKE_DOOR_CHANCE := 0.5
 var fork_choice := {} 
+
+const SETTINGS_PATH = "user://settings.cfg"
 
 # --- items ---
 const FLASHLIGHT_MAX: float = 180.0
@@ -52,6 +55,33 @@ const ITEM_WORLD_TEXTURES := {
 	"flashlight": "res://raw_assets/textures/gui/items/Flashlight_item.png",
 	#"battery": "res://path/to/battery_world.png",
 }
+
+
+func _ready():
+	add_child(music_player)
+	load_settings()
+	generate_events()
+	load_paintings()
+	run_seed = randi()
+
+func save_settings() -> void:
+	var config = ConfigFile.new()
+	config.set_value("Gameplay","invincible",invincible)
+	config.set_value("Gameplay","jumpscares_disabled",jumpscares_disabled)
+	config.set_value("Gameplay","indicators_disabled",indicators_disabled)
+	var error = config.save(SETTINGS_PATH)
+	if error != OK:
+		print("Failed to save settings: ", error)
+
+func load_settings() -> void:
+	var config = ConfigFile.new()
+	var error = config.load(SETTINGS_PATH)
+	if error != OK:
+		print ("No saved settings found. Using default values.")
+		return
+	invincible = config.get_value("Gameplay", "invincible", false)
+	jumpscares_disabled = config.get_value("Gameplay", "jumpscares_disabled", false)
+	indicators_disabled = config.get_value("Gameplay", "indicators_disabled", false)
 
 func get_item_world_texture(item_id: String) -> Texture2D:
 	var path: String = ITEM_WORLD_TEXTURES.get(item_id, "")
@@ -212,11 +242,6 @@ var run_seed: int = 0    # changes every run, so paintings differ between runs
 var music_player := AudioStreamPlayer.new()
 var _music_tween: Tween
 
-func _ready():
-	add_child(music_player)
-	generate_events()
-	load_paintings()
-	run_seed = randi()
 
 func generate_events():
 	events.clear()

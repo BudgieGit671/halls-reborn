@@ -12,9 +12,11 @@
 [ext_resource type="Texture2D" uid="uid://by42mlqnvqaok" path="res://raw_assets/textures/gui/buttons/credit clicked3.png" id="7_iotk1"]
 [ext_resource type="Texture2D" uid="uid://dd5ujlycdwqbq" path="res://raw_assets/textures/gui/menus/Halls-Title.png" id="8_8u0te"]
 [ext_resource type="Texture2D" uid="uid://bfnnsnkwnrkfv" path="res://raw_assets/textures/gui/buttons/credit Hovered.png" id="8_w44g7"]
-[ext_resource type="Texture2D" uid="uid://dttlly0fg2o7d" path="res://raw_assets/textures/gui/buttons/PlayIdle.png" id="9_cm266"]
+[ext_resource type="Texture2D" uid="uid://dtiqd1lrqpv4p" path="res://raw_assets/textures/gui/buttons/PlayIdle2.png" id="9_cm266"]
+[ext_resource type="Texture2D" uid="uid://1bv326i02plu" path="res://raw_assets/textures/gui/buttons/SettingsIdle.png" id="11_g8g3n"]
 [ext_resource type="Script" uid="uid://r2vfpprgrgco" path="res://button_effects_module.gd" id="12_oiatc"]
-[ext_resource type="Texture2D" uid="uid://cmaq0p3pes7at" path="res://raw_assets/textures/gui/buttons/QuitIdle.png" id="14_g8g3n"]
+[ext_resource type="Texture2D" uid="uid://yrlrcx72qnin" path="res://raw_assets/textures/gui/buttons/QuitIdle2.png" id="14_g8g3n"]
+[ext_resource type="Texture2D" uid="uid://btb1bqgtejrgd" path="res://raw_assets/textures/gui/buttons/BackIdle.png" id="17_8u0te"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_kbkkv"]
 blend_mode = 1
@@ -150,6 +152,7 @@ libraries/ = SubResource("AnimationLibrary_8u0te")
 autoplay = &"Title Sway"
 
 [node name="Title" type="TextureRect" parent="." unique_id=1421448873]
+visible = false
 modulate = Color(0.78, 0.78, 0.78, 1)
 anchors_preset = 8
 anchor_left = 0.5
@@ -167,7 +170,8 @@ scale = Vector2(0.72304255, 0.6309512)
 pivot_offset = Vector2(500.78094, 428.29572)
 texture = ExtResource("8_8u0te")
 
-[node name="Button Manager" type="Control" parent="." unique_id=194262498]
+[node name="MainMenu" type="Control" parent="." unique_id=194262498]
+visible = false
 layout_mode = 3
 anchors_preset = 0
 offset_left = -232.0
@@ -175,7 +179,7 @@ offset_top = -200.0
 offset_right = 239.0
 offset_bottom = 169.0
 
-[node name="Play" type="TextureButton" parent="Button Manager" unique_id=1634548611]
+[node name="Play" type="TextureButton" parent="MainMenu" unique_id=1634548611]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
@@ -192,15 +196,41 @@ scale = Vector2(0.5, 0.5)
 pivot_offset = Vector2(248.76993, 140.99847)
 texture_normal = ExtResource("9_cm266")
 
-[node name="ButtonEffectsModule" type="Node" parent="Button Manager/Play" unique_id=408368892]
+[node name="ButtonEffectsModule" type="Node" parent="MainMenu/Play" unique_id=408368892]
 script = ExtResource("12_oiatc")
 ease_type = 2
 trans_type = 1
 scale_multiplier = 1.1
-brightness_amount = 1.25
+brightness_amount = 1.5
 metadata/_custom_type_script = "uid://r2vfpprgrgco"
 
-[node name="Credits" type="TextureButton" parent="Button Manager" unique_id=175269045]
+[node name="Settings" type="TextureButton" parent="MainMenu" unique_id=2109279528]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.13163482
+anchor_top = 0.9593496
+anchor_right = 0.522293
+anchor_bottom = 1.1544715
+offset_left = -158.0
+offset_top = -104.5
+offset_right = 158.0
+offset_bottom = 104.5
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.3, 0.3)
+pivot_offset = Vector2(250, 140.5)
+texture_normal = ExtResource("11_g8g3n")
+metadata/_edit_use_anchors_ = true
+
+[node name="ButtonEffectsModule" type="Node" parent="MainMenu/Settings" unique_id=2066888003]
+script = ExtResource("12_oiatc")
+ease_type = 2
+trans_type = 1
+scale_multiplier = 1.1
+brightness_amount = 1.5
+metadata/_custom_type_script = "uid://r2vfpprgrgco"
+
+[node name="Credits" type="TextureButton" parent="MainMenu" unique_id=175269045]
 visible = false
 layout_mode = 0
 offset_left = -376.00003
@@ -213,16 +243,16 @@ texture_normal = ExtResource("3_jix8l")
 texture_pressed = ExtResource("7_iotk1")
 texture_hover = ExtResource("8_w44g7")
 
-[node name="Quit" type="TextureButton" parent="Button Manager" unique_id=1048463352]
+[node name="Quit" type="TextureButton" parent="MainMenu" unique_id=1048463352]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.29723993
-anchor_top = 0.9593496
-anchor_right = 0.6878981
-anchor_bottom = 1.1544715
-offset_left = -158.0
+anchor_left = 0.14649679
+anchor_top = 0.9607046
+anchor_right = 0.537155
+anchor_bottom = 1.1558266
+offset_left = -8.999985
 offset_top = -104.5
-offset_right = 158.0
+offset_right = 307.0
 offset_bottom = 104.5
 grow_horizontal = 2
 grow_vertical = 2
@@ -231,34 +261,13 @@ pivot_offset = Vector2(250, 140.5)
 texture_normal = ExtResource("14_g8g3n")
 metadata/_edit_use_anchors_ = true
 
-[node name="ButtonEffectsModule" type="Node" parent="Button Manager/Quit" unique_id=1960603676]
+[node name="ButtonEffectsModule" type="Node" parent="MainMenu/Quit" unique_id=1960603676]
 script = ExtResource("12_oiatc")
 ease_type = 2
 trans_type = 1
 scale_multiplier = 1.1
-brightness_amount = 1.25
+brightness_amount = 1.5
 metadata/_custom_type_script = "uid://r2vfpprgrgco"
-
-[node name="Invincible" type="CheckButton" parent="Button Manager" unique_id=974093120]
-layout_mode = 0
-offset_left = 550.0
-offset_top = 411.00006
-offset_right = 687.0
-offset_bottom = 442.00006
-scale = Vector2(1.848992, 1.848992)
-offset_transform_enabled = true
-text = "Invincibility"
-alignment = 1
-
-[node name="Jumpscares" type="CheckButton" parent="Button Manager" unique_id=1034916468]
-layout_mode = 0
-offset_left = 439.99997
-offset_top = 468.0
-offset_right = 639.0
-offset_bottom = 499.0
-scale = Vector2(1.8207457, 1.8207457)
-text = "Disable Jumpscares"
-alignment = 1
 
 [node name="ButtonPress" type="AudioStreamPlayer" parent="." unique_id=1004164391]
 stream = ExtResource("5_glbon")
@@ -269,10 +278,75 @@ scale = Vector2(33.844795, 8.284469)
 [node name="ThunderSounds" type="AudioStreamPlayer" parent="." unique_id=1140851517]
 volume_db = 10.0
 
-[connection signal="pressed" from="Button Manager/Play" to="." method="_on_play_pressed"]
-[connection signal="pressed" from="Button Manager/Credits" to="." method="_on_credits_pressed"]
-[connection signal="pressed" from="Button Manager/Quit" to="." method="_on_quit_pressed"]
-[connection signal="pressed" from="Button Manager/Invincible" to="." method="_on_invincible_pressed"]
-[connection signal="toggled" from="Button Manager/Invincible" to="." method="_on_invincible_toggled"]
-[connection signal="pressed" from="Button Manager/Jumpscares" to="." method="_on_jumpscares_pressed"]
-[connection signal="toggled" from="Button Manager/Jumpscares" to="." method="_on_jumpscares_toggled"]
+[node name="SettingsMenu" type="Control" parent="." unique_id=668097520]
+layout_mode = 3
+anchors_preset = 0
+offset_left = -232.0
+offset_top = -161.0
+offset_right = 235.0
+offset_bottom = 163.0
+
+[node name="Back" type="TextureButton" parent="SettingsMenu" unique_id=1026457739]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = -1.0654947
+anchor_top = 1.2199639
+anchor_right = -0.67483646
+anchor_bottom = 1.4150858
+offset_left = -8.414001
+offset_top = -100.26831
+offset_right = 309.14862
+offset_bottom = 117.51221
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.3, 0.3)
+pivot_offset = Vector2(250, 140.5)
+texture_normal = ExtResource("17_8u0te")
+metadata/_edit_use_anchors_ = true
+
+[node name="ButtonEffectsModule" type="Node" parent="SettingsMenu/Back" unique_id=1217463532]
+script = ExtResource("12_oiatc")
+ease_type = 2
+trans_type = 1
+scale_multiplier = 1.1
+brightness_amount = 1.5
+metadata/_custom_type_script = "uid://r2vfpprgrgco"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="SettingsMenu" unique_id=961047136]
+layout_mode = 0
+offset_right = 316.0
+offset_bottom = 248.00002
+scale = Vector2(1.5, 1.5)
+
+[node name="Invincible" type="CheckButton" parent="SettingsMenu/VBoxContainer" unique_id=974093120]
+layout_mode = 2
+offset_transform_enabled = true
+text = "Invincibility"
+
+[node name="Jumpscares" type="CheckButton" parent="SettingsMenu/VBoxContainer" unique_id=1034916468]
+layout_mode = 2
+text = "Disable Jumpscares"
+
+[node name="Interactions" type="CheckButton" parent="SettingsMenu/VBoxContainer" unique_id=543311108]
+layout_mode = 2
+text = "Disable interaction indicators"
+
+[node name="TransBlocker" type="ColorRect" parent="." unique_id=465572083]
+visible = false
+z_index = 100
+offset_left = -600.0
+offset_top = -358.0
+offset_right = 611.0
+offset_bottom = 350.0
+color = Color(0, 0, 0, 0)
+
+[connection signal="pressed" from="MainMenu/Play" to="." method="_on_play_pressed"]
+[connection signal="pressed" from="MainMenu/Settings" to="." method="_on_settings_pressed"]
+[connection signal="pressed" from="MainMenu/Credits" to="." method="_on_credits_pressed"]
+[connection signal="pressed" from="MainMenu/Quit" to="." method="_on_quit_pressed"]
+[connection signal="pressed" from="SettingsMenu/Back" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="SettingsMenu/VBoxContainer/Invincible" to="." method="_on_invincible_pressed"]
+[connection signal="toggled" from="SettingsMenu/VBoxContainer/Invincible" to="." method="_on_invincible_toggled"]
+[connection signal="pressed" from="SettingsMenu/VBoxContainer/Jumpscares" to="." method="_on_jumpscares_pressed"]
+[connection signal="toggled" from="SettingsMenu/VBoxContainer/Jumpscares" to="." method="_on_jumpscares_toggled"]
+[connection signal="toggled" from="SettingsMenu/VBoxContainer/Interactions" to="." method="_on_interactions_toggled"]

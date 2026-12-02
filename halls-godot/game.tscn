@@ -69,7 +69,7 @@ color = Color(0, 0, 0, 1)
 
 [node name="WhiskScare" type="TextureRect" parent="JumpscareOverlay" unique_id=1823377716]
 visible = false
-modulate = Color(18.892157, 13.50434, 13.50434, 1)
+modulate = Color(2.805, 2.013, 2.013, 1)
 z_index = 99
 anchors_preset = 8
 anchor_left = 0.5

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cmaq0p3pes7at"
-path="res://.godot/imported/QuitIdle.png-0e6fb44422603010901e25cf7348175e.ctex"
+uid="uid://btb1bqgtejrgd"
+path="res://.godot/imported/BackIdle.png-48653548bf7359c4a16a1b309b37ea00.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://raw_assets/textures/gui/buttons/QuitIdle.png"
-dest_files=["res://.godot/imported/QuitIdle.png-0e6fb44422603010901e25cf7348175e.ctex"]
+source_file="res://raw_assets/textures/gui/buttons/BackIdle.png"
+dest_files=["res://.godot/imported/BackIdle.png-48653548bf7359c4a16a1b309b37ea00.ctex"]
 
 [params]
 
