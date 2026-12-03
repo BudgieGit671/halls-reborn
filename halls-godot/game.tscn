@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" uid="uid://bm2vylofarnwt" path="res://scenes/closet.tscn" id="8_7sc4i"]
 [ext_resource type="Texture2D" uid="uid://b54pbp7fd4333" path="res://raw_assets/textures/sprites/entities/murk/MurkScare.png" id="8_j5wjh"]
 [ext_resource type="AudioStream" uid="uid://ixa3dydgms88" path="res://raw_assets/audio/sfx/entities/murk/murk jumpscare.wav" id="9_vef74"]
+[ext_resource type="Texture2D" uid="uid://befwx8cchihma" path="res://raw_assets/textures/gui/effects/GetOut.png" id="18_rvswv"]
 
 [sub_resource type="GDScript" id="GDScript_eow3j"]
 script/source = "extends Node2D
@@ -33,8 +34,6 @@ func _process(delta: float) -> void:
 
 [node name="Game" type="Node2D" unique_id=1637409726 node_paths=PackedStringArray("murk_jumpscare_sound")]
 script = ExtResource("1_ryrav")
-test_room = ExtResource("2_e8heu")
-test_room_index = 3
 murk_jumpscare_sound = NodePath("JumpscareOverlay/MurkJumpscareSound")
 start_room = ExtResource("2_j5wjh")
 waiting_room = ExtResource("3_vef74")
@@ -167,3 +166,12 @@ scale = Vector2(51.91451, 20.288782)
 color = Color(0, 0, 0, 1)
 
 [node name="Sounds" type="Node2D" parent="." unique_id=44040735]
+
+[node name="WarningEffectOverlay" type="CanvasLayer" parent="." unique_id=2085201750]
+
+[node name="GetOut" type="TextureRect" parent="WarningEffectOverlay" unique_id=1723977900]
+offset_left = -30.0
+offset_top = -45.0
+offset_right = 1187.0
+offset_bottom = 728.0
+texture = ExtResource("18_rvswv")

@@ -5,6 +5,14 @@ var hiding_cooldown = false
 var hidden_here = false      # NEW: true only in the closet the player actually entered
 var tween: Tween
 
+# Stash state
+var stash_timer := 0.0
+var stash_time := 8.0        # how long you may hide this time
+var next_flash := 0.0
+var warning_started := false
+var locked_out := false
+var bursting := false
+
 func _ready():
 	prompt.visible = false
 
@@ -39,6 +47,9 @@ func _input(event):
 func enter_closet(player):
 	hiding_cooldown = true
 	hidden_here = true
+	stash_time = randf_range(gameManager.STASH_MIN_TIME, gameManager.STASH_MAX_TIME)
+	stash_timer = 0.0
+	warning_started = false
 	print("entering closet!")
 	$ClosetIn.play()
 	player.set_hidden(true)
@@ -48,11 +59,124 @@ func enter_closet(player):
 func exit_closet(player):
 	hiding_cooldown = true
 	hidden_here = false
-	print("exiting closet!")
+	stash_timer = 0.0
+	warning_started = false
+	hide_flash()
+	restore_dim()
 	$ClosetOut.play()
 	player.set_hidden(false)
 	await get_tree().create_timer(0.5).timeout
 	hiding_cooldown = false
+
+# ---------- STASH ----------
+
+func _process(delta):
+	if not hidden_here:
+		$StashWarning.stop()
+		return
+	stash_timer += delta
+	# the screen gets darker as the time limit runs out
+	var d = clamp((stash_timer / stash_time - gameManager.STASH_DIM_START) / (1.0 - gameManager.STASH_DIM_START), 0.0, 1.0)
+	set_dim(pow(d, 1.5) * gameManager.STASH_MAX_DIM)
+	var warn_start = stash_time - gameManager.STASH_WARN_DURATION
+	if stash_timer >= warn_start:
+		if not warning_started:
+			warning_started = true
+			next_flash = 0.0   # first flash happens right away
+			$StashWarning.play()
+			shake()
+
+		# 0.0 at the start of the warning, 1.0 at the moment of eviction
+		var p = clamp((stash_timer - warn_start) / gameManager.STASH_WARN_DURATION, 0.0, 1.0)
+		next_flash -= delta
+		if next_flash <= 0.0:
+			do_flash(p)
+			var average = lerp(gameManager.STASH_FLASH_START, gameManager.STASH_FLASH_END, p)
+			next_flash = average * randf_range(0.6, 1.4)
+			if gameManager.reduce_flashing:
+				next_flash = max(next_flash, gameManager.STASH_REDUCED_MIN_GAP)
+
+	if stash_timer >= stash_time:
+		evict()
+
+func do_flash(p: float):
+	if bursting:
+		return                      # never overlap two bursts
+	flash_once(p)
+
+	# late in the warning, a flash can stutter into several quick ones
+	if gameManager.reduce_flashing or p < gameManager.STASH_BURST_START:
+		return
+	bursting = true
+	var extra = randi_range(1, 1 + int(p * 3))
+	for i in extra:
+		await get_tree().create_timer(randf_range(0.04, 0.1)).timeout
+		if not hidden_here:
+			break
+		flash_once(p)
+	bursting = false
+
+func flash_once(p: float):
+	var world = get_tree().current_scene
+	if world.has_method("flash_get_out"):
+		world.flash_get_out(p)
+	if has_node("StashFlashSound"):
+		var s = $StashFlashSound
+		s.pitch_scale = randf_range(0.8, 1.2) * lerp(1.0, 1.5, p)
+		s.volume_db = lerp(-14.0, 0.0, p)
+		s.play()
+
+func hide_flash():
+	var world = get_tree().current_scene
+	if world.has_method("hide_get_out"):
+		world.hide_get_out()
+
+func shake():
+	var base = position
+	var t = create_tween()
+	for i in 6:
+		t.tween_property(self, "position", base + Vector2(randf_range(-3, 3), 0), 0.05)
+	t.tween_property(self, "position", base, 0.05)
+
+func evict():
+	var player = get_tree().get_first_node_in_group("player")
+	if player == null or gameManager.is_dying:
+		return
+	hidden_here = false
+	stash_timer = 0.0
+	warning_started = false
+	hide_flash()
+	restore_dim()
+	$StashEvict.play()
+
+	if gameManager.STASH_KILLS:
+		get_tree().current_scene.trigger_jumpscare("Stash")
+		return
+
+	player.set_hidden(false)
+	player.stun(gameManager.STASH_STUN)
+	start_lockout()
+
+# the closet can't be entered for a few seconds after an eviction
+func start_lockout():
+	locked_out = true
+	prompt.visible = false
+	stop_pulse()
+	await get_tree().create_timer(gameManager.STASH_LOCKOUT).timeout
+	locked_out = false
+	if player_inside:
+		prompt.visible = true if gameManager.indicators_disabled == false else false
+		start_pulse()
+
+func set_dim(amount: float):
+	var world = get_tree().current_scene
+	if world.has_method("set_stash_dim"):
+		world.set_stash_dim(amount)
+
+func restore_dim():
+	var world = get_tree().current_scene
+	if world.has_method("fade_stash_dim_to"):
+		world.fade_stash_dim_to(0.0, 1)
 
 func start_pulse():
 	if gameManager.indicators_disabled:

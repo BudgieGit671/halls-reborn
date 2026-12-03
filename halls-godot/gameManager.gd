@@ -13,6 +13,7 @@ var max_room_reached: int = 0
 var invincible: bool = false
 var jumpscares_disabled: bool = false
 var indicators_disabled: bool = false
+var reduce_flashing: bool = false
 var is_dying = false
 var FAKE_DOOR_CHANCE := 0.5
 var fork_choice := {} 
@@ -56,6 +57,19 @@ const ITEM_WORLD_TEXTURES := {
 	#"battery": "res://path/to/battery_world.png",
 }
 
+# --- Stash (every closet has one) ---
+const STASH_MIN_TIME: float = 7.0       # shortest time you can hide before eviction
+const STASH_MAX_TIME: float = 12.0      # longest (re-rolled every time you hide)
+const STASH_WARN_DURATION: float = 4.0  # seconds of warning flashes before eviction
+const STASH_FLASH_START: float = 1.2    # average seconds between flashes when the warning begins
+const STASH_FLASH_END: float = 0.1      # average seconds between flashes just before eviction
+const STASH_STUN: float = 3.0           # seconds frozen after being thrown out
+const STASH_LOCKOUT: float = 4.0        # seconds before that closet can be used again
+const STASH_KILLS: bool = false         # true = jumpscare instead of eviction
+const STASH_MAX_DIM: float = 0.85    # how dark it gets at eviction (1.0 = pitch black)
+const STASH_DIM_START: float = 0.3   # dimming begins after this fraction of the hiding time (0.0 = from the start)
+const STASH_REDUCED_MIN_GAP: float = 0.4   # minimum seconds between flashes in reduced mode
+const STASH_BURST_START: float = 0.5       # warning progress at which bursts can begin
 
 func _ready():
 	add_child(music_player)

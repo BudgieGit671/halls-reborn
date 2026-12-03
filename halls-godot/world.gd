@@ -10,9 +10,18 @@ extends Node2D
 @onready var jumpscare_background = $JumpscareOverlay/JumpscareBackground
 @onready var darkness = $Darkness
 @onready var murk_darkness = $MurkLayer/MurkDarkness
-
+@onready var get_out: TextureRect = $WarningEffectOverlay/GetOut
+var is_dying := false         # true from the moment you're caught until you restart
 @export var test_room: PackedScene          # leave empty for normal play
 @export var test_room_index: int = -1       # which room number gets it (-1 = off)
+
+# STASH
+
+var flash_id := 0
+var stash_dim := 0.0                 # 0 = normal, 1 = pitch black
+var base_darkness_color := Color.WHITE
+var dim_tween: Tween
+var dim_spike := 0.0   # momentary extra darkness while a flash is showing
 
 # MURK
 
@@ -25,7 +34,8 @@ const MURK_REPEAT_DELAY := Vector2(10.0, 20.0)
 var murk_instance = null
 var murk_countdown := -1.0    # -1 = no Murk scheduled
 
-var is_dying := false         # true from the moment you're caught until you restart
+# WHISK
+
 var whisk_jumpscare_texture: TextureRect
 var whisk_jumpscare_sound: AudioStreamPlayer
 
@@ -66,6 +76,7 @@ func _ready():
 	$JumpscareOverlay/WhiskJumpscareSound.process_mode = Node.PROCESS_MODE_ALWAYS
 	fade_rect.modulate.a = 0.0
 	jumpscare_idle.visible = false
+	get_out.visible = false
 	gameManager.door_opened.connect(on_door_opened)
 	gameManager.entity_started.connect(spawn_entity)
 	gameManager.light_broken.connect(_on_light_broken_dark)
@@ -259,7 +270,7 @@ func on_door_opened(direction: String):
 	var spawn_name = "SpawnLeft" if direction == "right" else "SpawnRight"
 	load_room(new_index, spawn_name)
 
-# ---------- ENTITY ----------
+# ---------- WHISK CODE ----------
 
 func spawn_entity():
 	if is_instance_valid(entity_instance):
@@ -307,9 +318,81 @@ func get_entity_path(index: int) -> PackedVector2Array:
 		result.append(p + offset)
 	return result
 
+# ---------- STASH CODE ----------
+
+# Flashes the "get out" image for a moment
+# p = how far into the warning we are (0.0 - 1.0)
+func flash_get_out(p: float):
+	flash_id += 1
+	var my_id = flash_id
+	var f = get_out
+	var calm = gameManager.reduce_flashing
+
+	f.pivot_offset = f.size / 2.0   # so it scales from the center
+	var duration = lerp(0.05, 0.2, p) * randf_range(0.7, 1.0)
+	var s = lerp(1.0, 1.35, p)
+	var alpha = lerp(0.45, 1.0, p)
+	var tint = Color.WHITE
+
+	if calm:
+		# one soft, steady flash
+		duration = 0.25
+		alpha = 0.6
+		f.position = Vector2.ZERO
+		f.flip_h = false
+	else:
+		s *= randf_range(0.95, 1.08)
+		f.position = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * lerp(0.0, 40.0, p)
+		f.flip_h = randf() < p * 0.5
+		tint = Color.WHITE.lerp(Color(1.0, 0.0, 0.0, 1.0), p * randf())
+		dim_spike = 0.3 * p          # the room darkens for the length of the flash
+		_apply_dim(stash_dim)
+
+	f.scale = Vector2(s, s)
+	f.modulate = Color(tint.r, tint.g, tint.b, alpha)
+	f.visible = true
+
+	await get_tree().create_timer(duration).timeout
+	if my_id == flash_id:            # a newer flash may have taken over
+		f.visible = false
+		dim_spike = 0.0
+		_apply_dim(stash_dim)
+
+func hide_get_out():
+	flash_id += 1
+	var f = get_out
+	f.visible = false
+	f.position = Vector2.ZERO
+	f.scale = Vector2.ONE
+	f.flip_h = false
+	f.modulate = Color.WHITE
+	dim_spike = 0.0
+	_apply_dim(stash_dim)
+
+# Called every frame by a Stash closet while the player hides
+func set_stash_dim(amount: float):
+	if dim_tween:
+		dim_tween.kill()
+	_apply_dim(amount)
+
+func _apply_dim(amount: float):
+	stash_dim = clamp(amount, 0.0, 1.0)
+	var total = clamp(stash_dim + dim_spike, 0.0, 1.0)
+	var c = base_darkness_color.lerp(Color.BLACK, total)
+	darkness.color = c
+	murk_darkness.color = c.lerp(Color.WHITE, 0.35)
+
+# Smoothly brings the light back (when the player leaves or is thrown out)
+func fade_stash_dim_to(target: float, time: float):
+	if dim_tween:
+		dim_tween.kill()
+	dim_tween = create_tween()
+	dim_tween.tween_method(_apply_dim, stash_dim, target, time)
+
 # ---------- JUMPSCARE ----------
 
 func trigger_jumpscare(killer: String):
+	set_stash_dim(0.0)
 	if is_dying:
 		return   # already caught by something else
 	is_dying = true
@@ -416,7 +499,8 @@ func get_darkness_color(index: int) -> Color:
 
 # instant = true while the screen is black, false for a smooth change
 func update_darkness(index: int, instant: bool):
-	var target = get_darkness_color(index)
+	base_darkness_color = get_darkness_color(index)
+	var target = base_darkness_color.lerp(Color.BLACK, stash_dim)
 	if instant:
 		darkness.color = target
 		murk_darkness.color = target.lerp(Color.WHITE, 0.35)
@@ -484,6 +568,8 @@ func fade_in() -> void:
 func restart_game():
 	# unpause in case anything left the tree paused
 	get_tree().paused = false
+	set_stash_dim(0.0)
+	player.cancel_stun()
 	# clear the transition lock, otherwise load_room() returns immediately
 	is_transitioning = false
 	# hide the jumpscare visuals

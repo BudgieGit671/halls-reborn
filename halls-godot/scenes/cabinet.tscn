@@ -87,7 +87,7 @@ texture = ExtResource("3_r0srf")
 
 [node name="Open" type="AudioStreamPlayer" parent="." unique_id=1223100392]
 stream = ExtResource("4_51rl1")
-volume_db = -16.0
+volume_db = -8.0
 
 [connection signal="body_entered" from="InteractZone" to="." method="_on_interact_zone_body_entered"]
 [connection signal="body_exited" from="InteractZone" to="." method="_on_interact_zone_body_exited"]

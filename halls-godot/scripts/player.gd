@@ -11,6 +11,8 @@ var inventory: Array = [
 # Hiding
 	
 var is_hiding = false
+var is_stunned := false
+var stun_gen := 0   # lets a new stun (or a restart) cancel an old one
 
 func _ready() -> void:
 	hotbar.refresh(inventory)
@@ -30,6 +32,25 @@ func set_hidden(value: bool):
 		$AnimatedSprite2D.visible = !value
 		$CollisionShape2D.disabled = value
 		set_physics_process(!value)
+
+func stun(duration: float) -> void:
+	stun_gen += 1
+	var my_gen = stun_gen
+	is_stunned = true
+	velocity = Vector2.ZERO
+	set_physics_process(false)          # no movement, no idle/walk overwriting the animation
+	if sprite.sprite_frames.has_animation("tired"):
+		sprite.play("tired")
+
+	await get_tree().create_timer(duration).timeout
+	if my_gen != stun_gen or gameManager.is_dying:
+		return                          # cancelled, or the player died meanwhile
+	is_stunned = false
+	set_physics_process(true)           # idle / walk takes over again by itself
+
+func cancel_stun() -> void:
+	stun_gen += 1
+	is_stunned = false
 
 # Movement
 

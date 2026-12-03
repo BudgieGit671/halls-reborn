@@ -3,8 +3,11 @@
 [ext_resource type="Script" uid="uid://dj23jj1fa61nk" path="res://scripts/player.gd" id="1_onrkg"]
 [ext_resource type="Texture2D" uid="uid://8wm2rh5df4qk" path="res://raw_assets/textures/sprites/player/player frames/idle.png" id="2_b26j0"]
 [ext_resource type="Texture2D" uid="uid://otkb4mm84gmq" path="res://raw_assets/textures/sprites/player/player frames/right1.png" id="3_b26j0"]
+[ext_resource type="Texture2D" uid="uid://bg6gt1xaie7na" path="res://raw_assets/textures/sprites/player/player frames/Tired1.png" id="3_q13i1"]
 [ext_resource type="Texture2D" uid="uid://75lr0kl1jjx" path="res://raw_assets/textures/sprites/player/player frames/right2.png" id="4_n7ghd"]
+[ext_resource type="Texture2D" uid="uid://iew0ye676136" path="res://raw_assets/textures/sprites/player/player frames/Tired2.png" id="4_pylmc"]
 [ext_resource type="Texture2D" uid="uid://bj6seg8cqd5of" path="res://raw_assets/textures/sprites/player/player frames/right3.png" id="5_nvl01"]
+[ext_resource type="Texture2D" uid="uid://d4a5oponpvybc" path="res://raw_assets/textures/sprites/player/player frames/Tired3.png" id="5_pbfsw"]
 [ext_resource type="Texture2D" uid="uid://bas7hqwet7wl2" path="res://raw_assets/textures/sprites/player/player frames/right4.png" id="6_ivps1"]
 [ext_resource type="Texture2D" uid="uid://cpadl6e51f837" path="res://raw_assets/textures/sprites/player/player frames/right5.png" id="7_urp6f"]
 [ext_resource type="Texture2D" uid="uid://c6vholnkwjj04" path="res://raw_assets/textures/sprites/player/player frames/right6.png" id="8_bwjto"]
@@ -29,6 +32,20 @@ animations = [{
 }],
 "loop": 1,
 "name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 0.7,
+"texture": ExtResource("3_q13i1")
+}, {
+"duration": 0.7,
+"texture": ExtResource("4_pylmc")
+}, {
+"duration": 0.5,
+"texture": ExtResource("5_pbfsw")
+}],
+"loop": 2,
+"name": &"tired",
 "speed": 5.0
 }, {
 "frames": [{
@@ -74,7 +91,7 @@ sfx_door_open = NodePath("DoorOpen")
 z_index = 1
 scale = Vector2(0.24446213, 0.24359223)
 sprite_frames = SubResource("SpriteFrames_fkdx4")
-animation = &"idle"
+animation = &"tired"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1983545743]
 position = Vector2(7.4505795e-07, 3.8743015e-06)
