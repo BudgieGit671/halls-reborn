@@ -58,7 +58,7 @@ const ITEM_WORLD_TEXTURES := {
 }
 
 # --- Stash (every closet has one) ---
-const STASH_MIN_TIME: float = 7.0       # shortest time you can hide before eviction
+const STASH_MIN_TIME: float = 8.0       # shortest time you can hide before eviction
 const STASH_MAX_TIME: float = 12.0      # longest (re-rolled every time you hide)
 const STASH_WARN_DURATION: float = 4.0  # seconds of warning flashes before eviction
 const STASH_FLASH_START: float = 1.2    # average seconds between flashes when the warning begins
@@ -70,6 +70,11 @@ const STASH_MAX_DIM: float = 0.85    # how dark it gets at eviction (1.0 = pitch
 const STASH_DIM_START: float = 0.3   # dimming begins after this fraction of the hiding time (0.0 = from the start)
 const STASH_REDUCED_MIN_GAP: float = 0.4   # minimum seconds between flashes in reduced mode
 const STASH_BURST_START: float = 0.5       # warning progress at which bursts can begin
+const STASH_LATE_EXIT_WINDOW: float = 2.0   # seconds before eviction that counts as "late"
+const STASH_LATE_EXIT_STUN: float = 1.2     # stun length for a late exit (full eviction uses STASH_STUN)
+const STASH_RING_MIN_DB: float = -75.0      # volume when the warning starts
+const STASH_RING_MAX_DB: float = -2.0       # volume at the moment of eviction
+const STASH_RING_FADE: float = 4.0          # seconds the ringing takes to fade after you leave
 
 func _ready():
 	add_child(music_player)
@@ -83,6 +88,7 @@ func save_settings() -> void:
 	config.set_value("Gameplay","invincible",invincible)
 	config.set_value("Gameplay","jumpscares_disabled",jumpscares_disabled)
 	config.set_value("Gameplay","indicators_disabled",indicators_disabled)
+	config.set_value("Gameplay","reduce_flashing",reduce_flashing)
 	var error = config.save(SETTINGS_PATH)
 	if error != OK:
 		print("Failed to save settings: ", error)
@@ -96,6 +102,7 @@ func load_settings() -> void:
 	invincible = config.get_value("Gameplay", "invincible", false)
 	jumpscares_disabled = config.get_value("Gameplay", "jumpscares_disabled", false)
 	indicators_disabled = config.get_value("Gameplay", "indicators_disabled", false)
+	reduce_flashing = config.get_value("Gameplay", "reduce_flashing", false)
 
 func get_item_world_texture(item_id: String) -> Texture2D:
 	var path: String = ITEM_WORLD_TEXTURES.get(item_id, "")

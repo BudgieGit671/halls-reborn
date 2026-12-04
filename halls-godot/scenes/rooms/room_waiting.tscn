@@ -67,7 +67,6 @@ script = ExtResource("1_xlukw")
 palette = Array[Texture2D]([ExtResource("2_gnj7g"), ExtResource("3_5xqw1"), ExtResource("4_81emb"), ExtResource("5_6o1wf"), ExtResource("6_siils")])
 
 [node name="BG" type="Sprite2D" parent="Graphics" unique_id=1977993705]
-modulate = Color(0.85814106, 0.85814106, 0.85814106, 1)
 position = Vector2(0, 274)
 texture = ExtResource("1_6g3i5")
 

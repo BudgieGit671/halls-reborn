@@ -77,6 +77,7 @@ func _ready():
 	fade_rect.modulate.a = 0.0
 	jumpscare_idle.visible = false
 	get_out.visible = false
+	get_out.modulate.a = 1.0
 	gameManager.door_opened.connect(on_door_opened)
 	gameManager.entity_started.connect(spawn_entity)
 	gameManager.light_broken.connect(_on_light_broken_dark)

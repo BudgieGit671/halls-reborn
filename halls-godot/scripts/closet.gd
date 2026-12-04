@@ -12,6 +12,7 @@ var next_flash := 0.0
 var warning_started := false
 var locked_out := false
 var bursting := false
+var ring_tween: Tween
 
 func _ready():
 	prompt.visible = false
@@ -57,14 +58,24 @@ func enter_closet(player):
 	hiding_cooldown = false
 
 func exit_closet(player):
+	# how close to eviction were we? (must be measured before the timer resets)
+	var late = (stash_time - stash_timer) <= gameManager.STASH_LATE_EXIT_WINDOW
+
 	hiding_cooldown = true
 	hidden_here = false
 	stash_timer = 0.0
 	warning_started = false
 	hide_flash()
 	restore_dim()
+	fade_ringing()
 	$ClosetOut.play()
 	player.set_hidden(false)
+
+	if late:
+		# escaped, but not cleanly
+		player.stun(gameManager.STASH_LATE_EXIT_STUN)
+		start_lockout()
+
 	await get_tree().create_timer(0.5).timeout
 	hiding_cooldown = false
 
@@ -73,7 +84,7 @@ func exit_closet(player):
 func _process(delta):
 	if not hidden_here:
 		$StashWarning.stop()
-		return
+		return                                  # the ringing fades out on its own now
 	stash_timer += delta
 	# the screen gets darker as the time limit runs out
 	var d = clamp((stash_timer / stash_time - gameManager.STASH_DIM_START) / (1.0 - gameManager.STASH_DIM_START), 0.0, 1.0)
@@ -84,10 +95,13 @@ func _process(delta):
 			warning_started = true
 			next_flash = 0.0   # first flash happens right away
 			$StashWarning.play()
+			start_ringing()
 			shake()
 
 		# 0.0 at the start of the warning, 1.0 at the moment of eviction
 		var p = clamp((stash_timer - warn_start) / gameManager.STASH_WARN_DURATION, 0.0, 1.0)
+		$StashWarnRinging.volume_db = lerp(gameManager.STASH_RING_MIN_DB, gameManager.STASH_RING_MAX_DB, p)
+
 		next_flash -= delta
 		if next_flash <= 0.0:
 			do_flash(p)
@@ -95,6 +109,9 @@ func _process(delta):
 			next_flash = average * randf_range(0.6, 1.4)
 			if gameManager.reduce_flashing:
 				next_flash = max(next_flash, gameManager.STASH_REDUCED_MIN_GAP)
+
+	if stash_timer >= stash_time:
+		evict()
 
 	if stash_timer >= stash_time:
 		evict()
@@ -150,12 +167,29 @@ func evict():
 	$StashEvict.play()
 
 	if gameManager.STASH_KILLS:
+		$StashWarnRinging.stop()                # no fade when it ends in a jumpscare
 		get_tree().current_scene.trigger_jumpscare("Stash")
 		return
 
+	fade_ringing()
 	player.set_hidden(false)
 	player.stun(gameManager.STASH_STUN)
 	start_lockout()
+
+func start_ringing():
+	if ring_tween:
+		ring_tween.kill()                       # cancel any fade still running
+	$StashWarnRinging.volume_db = gameManager.STASH_RING_MIN_DB
+	$StashWarnRinging.play()
+
+func fade_ringing():
+	if not $StashWarnRinging.playing:
+		return
+	if ring_tween:
+		ring_tween.kill()
+	ring_tween = create_tween()
+	ring_tween.tween_property($StashWarnRinging, "volume_db", -60.0, gameManager.STASH_RING_FADE)
+	ring_tween.tween_callback($StashWarnRinging.stop)
 
 # the closet can't be entered for a few seconds after an eviction
 func start_lockout():

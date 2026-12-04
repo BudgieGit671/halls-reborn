@@ -7,7 +7,8 @@
 [ext_resource type="AudioStream" uid="uid://cmltfuvq0c8mk" path="res://raw_assets/audio/sfx/interactions/ClosetOut.wav" id="5_cgwhh"]
 [ext_resource type="AudioStream" uid="uid://chxwhp84u8kb8" path="res://raw_assets/audio/Stash_1.wav" id="6_3gv2m"]
 [ext_resource type="AudioStream" uid="uid://651vbarlrrjb" path="res://raw_assets/audio/Wood Tap unused 2.wav" id="7_hivdx"]
-[ext_resource type="AudioStream" uid="uid://b2lvyfspvh8ct" path="res://raw_assets/audio/sfx/entities/stash/StashEvictionSFX.wav" id="8_v2322"]
+[ext_resource type="AudioStream" uid="uid://wuxspe5d3cqq" path="res://raw_assets/audio/Wood Tap unused.wav" id="8_4wtm2"]
+[ext_resource type="AudioStream" uid="uid://di80wetraid4x" path="res://raw_assets/audio/sfx/entities/stash/StashRingingConstant.wav" id="9_xhy7f"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fkdx4"]
 size = Vector2(20, 17.021278)
@@ -52,8 +53,12 @@ stream = ExtResource("6_3gv2m")
 stream = ExtResource("7_hivdx")
 
 [node name="StashEvict" type="AudioStreamPlayer" parent="." unique_id=147444252]
-stream = ExtResource("8_v2322")
-volume_db = 2.0
+stream = ExtResource("8_4wtm2")
+volume_db = -2.0
+
+[node name="StashWarnRinging" type="AudioStreamPlayer" parent="." unique_id=1558292115]
+stream = ExtResource("9_xhy7f")
+volume_db = -2.0
 
 [connection signal="body_entered" from="InteractZone" to="." method="_on_interact_zone_body_entered"]
 [connection signal="body_exited" from="InteractZone" to="." method="_on_interact_zone_body_exited"]

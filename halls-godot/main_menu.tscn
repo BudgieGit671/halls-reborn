@@ -318,6 +318,12 @@ offset_right = 316.0
 offset_bottom = 248.00002
 scale = Vector2(1.5, 1.5)
 
+[node name="ReduceFlashing" type="CheckButton" parent="SettingsMenu/VBoxContainer" unique_id=1055206717]
+layout_mode = 2
+offset_transform_enabled = true
+text = "Reduce flashing
+"
+
 [node name="Jumpscares" type="CheckButton" parent="SettingsMenu/VBoxContainer" unique_id=1034916468]
 layout_mode = 2
 text = "Disable Jumpscares"
@@ -345,6 +351,7 @@ color = Color(0, 0, 0, 0)
 [connection signal="pressed" from="MainMenu/Credits" to="." method="_on_credits_pressed"]
 [connection signal="pressed" from="MainMenu/Quit" to="." method="_on_quit_pressed"]
 [connection signal="pressed" from="SettingsMenu/Back" to="." method="_on_back_pressed"]
+[connection signal="toggled" from="SettingsMenu/VBoxContainer/ReduceFlashing" to="." method="_on_reduce_flashing_toggled"]
 [connection signal="pressed" from="SettingsMenu/VBoxContainer/Jumpscares" to="." method="_on_jumpscares_pressed"]
 [connection signal="toggled" from="SettingsMenu/VBoxContainer/Jumpscares" to="." method="_on_jumpscares_toggled"]
 [connection signal="toggled" from="SettingsMenu/VBoxContainer/Interactions" to="." method="_on_interactions_toggled"]

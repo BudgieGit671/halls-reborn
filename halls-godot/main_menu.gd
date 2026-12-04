@@ -166,3 +166,8 @@ func _on_back_pressed() -> void:
 func _on_interactions_toggled(toggled_on: bool) -> void:
 	gameManager.indicators_disabled = toggled_on
 	gameManager.save_settings()
+
+
+func _on_reduce_flashing_toggled(toggled_on: bool) -> void:
+	gameManager.reduce_flashing = toggled_on
+	gameManager.save_settings()
