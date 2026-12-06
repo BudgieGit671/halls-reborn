@@ -105,6 +105,7 @@ func _process(delta):
 		next_flash -= delta
 		if next_flash <= 0.0:
 			do_flash(p)
+			shake()
 			var average = lerp(gameManager.STASH_FLASH_START, gameManager.STASH_FLASH_END, p)
 			next_flash = average * randf_range(0.6, 1.4)
 			if gameManager.reduce_flashing:
@@ -165,11 +166,15 @@ func evict():
 	hide_flash()
 	restore_dim()
 	$StashEvict.play()
-
-	if gameManager.STASH_KILLS:
-		$StashWarnRinging.stop()                # no fade when it ends in a jumpscare
-		get_tree().current_scene.trigger_jumpscare("Stash")
+	var killed = gameManager.damage_player(gameManager.STASH_DAMAGE, "Stash", gameManager.STASH_KILLS)
+	if killed:
+		$StashWarnRinging.stop()      # no fade when it ends in a jumpscare
 		return
+
+	fade_ringing()
+	player.set_hidden(false)
+	player.stun(gameManager.STASH_STUN)
+	start_lockout()
 
 	fade_ringing()
 	player.set_hidden(false)

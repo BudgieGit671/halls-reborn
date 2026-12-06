@@ -23,6 +23,18 @@ const HINTS := {
 		"You have only a few seconds. Watch it carefully, and scare it before time runs out.",
 		"Stay sharp, keep your eyes open, and try again...",
 	],
+	"Stash": [
+		"You died to who you call Stash...",
+		"Stash mostly never appears in plain sight, hiding in various spots.",
+		"Try not to hide for too long, or it will hit you out.",
+		"Be patient, watch your timing, and try again...",
+	],
+	"Mimic": [
+		"You died to who you call Mimic...",
+		"Mimic likes to trick those who don't pay enough attention.",
+		"If you see multiple exits in a room, try to remember which one is correct.",
+		"Stay focused, think smart, and try again...",
+	],
 }
 
 const DEFAULT_HINTS := [

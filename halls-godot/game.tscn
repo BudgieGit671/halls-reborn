@@ -17,7 +17,27 @@
 [ext_resource type="PackedScene" uid="uid://bm2vylofarnwt" path="res://scenes/closet.tscn" id="8_7sc4i"]
 [ext_resource type="Texture2D" uid="uid://b54pbp7fd4333" path="res://raw_assets/textures/sprites/entities/murk/MurkScare.png" id="8_j5wjh"]
 [ext_resource type="AudioStream" uid="uid://ixa3dydgms88" path="res://raw_assets/audio/sfx/entities/murk/murk jumpscare.wav" id="9_vef74"]
+[ext_resource type="Script" uid="uid://dgieleoa8qyfi" path="res://health_bar.gd" id="12_boyg6"]
 [ext_resource type="Texture2D" uid="uid://befwx8cchihma" path="res://raw_assets/textures/gui/effects/GetOut.png" id="18_rvswv"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_e36ub"]
+bg_color = Color(0.08, 0.08, 0.08, 0.77254903)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.28, 0.28, 0.28, 1)
+expand_margin_left = 4.0
+expand_margin_top = 4.0
+expand_margin_right = 4.0
+expand_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boyg6"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.88, 0.88, 0.88, 1)
 
 [sub_resource type="GDScript" id="GDScript_eow3j"]
 script/source = "extends Node2D
@@ -32,9 +52,12 @@ func _process(delta: float) -> void:
 	pass
 "
 
-[node name="Game" type="Node2D" unique_id=1637409726 node_paths=PackedStringArray("murk_jumpscare_sound")]
+[node name="Game" type="Node2D" unique_id=1637409726 node_paths=PackedStringArray("murk_jumpscare_texture", "murk_jumpscare_sound", "whisk_jumpscare_texture", "whisk_jumpscare_sound")]
 script = ExtResource("1_ryrav")
+murk_jumpscare_texture = NodePath("JumpscareOverlay/MurkScare")
 murk_jumpscare_sound = NodePath("JumpscareOverlay/MurkJumpscareSound")
+whisk_jumpscare_texture = NodePath("JumpscareOverlay/WhiskScare")
+whisk_jumpscare_sound = NodePath("JumpscareOverlay/WhiskJumpscareSound")
 start_room = ExtResource("2_j5wjh")
 waiting_room = ExtResource("3_vef74")
 room_scenes = Array[PackedScene]([ExtResource("4_hve3p"), ExtResource("5_mfdv2"), ExtResource("6_iotsf"), ExtResource("2_80cx4"), ExtResource("2_e8heu")])
@@ -53,6 +76,21 @@ follow_viewport_enabled = true
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1415802256]
 
 [node name="Hotbar" parent="HUD" unique_id=760275513 instance=ExtResource("7_lc2xo")]
+
+[node name="HealthBar" type="ProgressBar" parent="HUD" unique_id=415843225]
+custom_minimum_size = Vector2(220, 22)
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -27.0
+offset_right = 4.0
+grow_vertical = 0
+offset_transform_enabled = true
+offset_transform_position = Vector2(24, -24)
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_e36ub")
+theme_override_styles/fill = SubResource("StyleBoxFlat_boyg6")
+script = ExtResource("12_boyg6")
 
 [node name="JumpscareOverlay" type="CanvasLayer" parent="." unique_id=252133862]
 layer = 99
@@ -170,6 +208,7 @@ color = Color(0, 0, 0, 1)
 [node name="WarningEffectOverlay" type="CanvasLayer" parent="." unique_id=2085201750]
 
 [node name="GetOut" type="TextureRect" parent="WarningEffectOverlay" unique_id=1723977900]
+visible = false
 offset_left = -30.0
 offset_top = -45.0
 offset_right = 1187.0

@@ -135,10 +135,6 @@ func check_for_player():
 			if not hit.is_hiding and global_position.distance_to(raycast.get_collision_point()) < 800 \
 					and not sight_blocked(hit.global_position):
 				trigger_jumpscare(hit)
-	if raycast.is_colliding():
-		print("ray hit: ", raycast.get_collider().name, " | whisk at ", global_position)
-	else:
-		print("ray hit nothing | whisk at ", global_position)
 
 func sight_blocked(to: Vector2) -> bool:
 	var space = get_world_2d().direct_space_state
@@ -179,13 +175,13 @@ func set_visual(show_it: bool):
 # ---------- ENDING ----------
 
 func trigger_jumpscare(player):
-	if gameManager.is_dying == true:
+	if gameManager.is_dying == true or is_jumpscaring:
 		return
+	is_jumpscaring = true    # always set, so he can't trigger twice
 	idle_sound_far.stop()
 	idle_sound_close.stop()
 	player.set_physics_process(false)
 	if not gameManager.jumpscares_disabled:
-		is_jumpscaring = true
 		$JumpscareSoundIdle.play()
 		var tween = create_tween()
 		tween.tween_property(self, "global_position", player.global_position, 0.15)

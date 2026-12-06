@@ -34,6 +34,7 @@ func _ready() -> void:
 	$SettingsMenu/VBoxContainer/Invincible.button_pressed = gameManager.invincible
 	$SettingsMenu/VBoxContainer/Jumpscares.button_pressed = gameManager.jumpscares_disabled
 	$SettingsMenu/VBoxContainer/Interactions.button_pressed = gameManager.indicators_disabled
+	$SettingsMenu/VBoxContainer/ReduceFlashing.button_pressed = gameManager.reduce_flashing
 	_thunder_loop()
 
 func _process(delta: float) -> void:
@@ -133,8 +134,11 @@ func show_settings_menu() -> void:
 	trans_blocker.visible = false
 	transitioning = false
 
+# MAIN MENU
+
 func _on_play_pressed() -> void:
 	$ButtonPress.play()
+	await $ButtonPress.finished
 	$"MainMenu/Play".disabled = true  # prevent double clicks
 	gameManager.fade_out_music(5.0)
 	get_tree().change_scene_to_file("res://scenes/gui/loadingscreen.tscn")
@@ -143,9 +147,20 @@ func _on_credits_pressed() -> void:
 	$ButtonPress.play()
 	get_tree().change_scene_to_file("res://credits.tscn")
 
+func _on_settings_pressed() -> void:
+	$ButtonPress.play()
+	show_settings_menu()
+
 func _on_quit_pressed() -> void:
 	$ButtonPress.play()
+	await $ButtonPress.finished
 	get_tree().quit()
+
+# SETTINGS
+
+func _on_back_pressed() -> void:
+	$ButtonPress.play()
+	show_main_menu()
 
 func _on_invincible_toggled(toggled_on: bool) -> void:
 	gameManager.invincible = toggled_on
@@ -155,18 +170,9 @@ func _on_jumpscares_toggled(toggled_on: bool) -> void:
 	gameManager.jumpscares_disabled = toggled_on
 	gameManager.save_settings()
 
-func _on_settings_pressed() -> void:
-	show_settings_menu()
-
-
-func _on_back_pressed() -> void:
-	show_main_menu()
-
-
 func _on_interactions_toggled(toggled_on: bool) -> void:
 	gameManager.indicators_disabled = toggled_on
 	gameManager.save_settings()
-
 
 func _on_reduce_flashing_toggled(toggled_on: bool) -> void:
 	gameManager.reduce_flashing = toggled_on

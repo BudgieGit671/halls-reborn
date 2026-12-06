@@ -12,6 +12,12 @@ extends Node2D
 @onready var murk_darkness = $MurkLayer/MurkDarkness
 @onready var get_out: TextureRect = $WarningEffectOverlay/GetOut
 var is_dying := false         # true from the moment you're caught until you restart
+var jumpscare_busy := false   # true while a jumpscare you SURVIVE (Murk's first hit) is playing
+@onready var murk_scare = $JumpscareOverlay/MurkScare
+var murk_scare_base_scale := Vector2.ONE
+var murk_scare_base_pos := Vector2.ZERO
+var whisk_scare_base_scale := Vector2.ONE
+var jumpscare_bg_base_color := Color.BLACK
 @export var test_room: PackedScene          # leave empty for normal play
 @export var test_room_index: int = -1       # which room number gets it (-1 = off)
 
@@ -26,7 +32,7 @@ var dim_spike := 0.0   # momentary extra darkness while a flash is showing
 # MURK
 
 const MURK_SCENE = preload("res://murk.tscn")
-@export var murk_jumpscare_texture: Texture2D 
+@export var murk_jumpscare_texture: TextureRect
 @export var murk_jumpscare_sound: AudioStreamPlayer
 const MURK_FIRST_DELAY := Vector2(2.0, 7.0)
 const MURK_REPEAT_DELAY := Vector2(10.0, 20.0)
@@ -36,8 +42,11 @@ var murk_countdown := -1.0    # -1 = no Murk scheduled
 
 # WHISK
 
-var whisk_jumpscare_texture: TextureRect
-var whisk_jumpscare_sound: AudioStreamPlayer
+@export var whisk_jumpscare_texture: TextureRect
+@export var whisk_jumpscare_sound: AudioStreamPlayer
+
+@export var mimic_jumpscare_texture: TextureRect
+@export var mimic_jumpscare_sound: AudioStreamPlayer
 
 @export var lit_color := Color(1, 1, 1)                  # room with all lamps working
 @export var broken_color := Color(0.04, 0.04, 0.07)      # every lamp destroyed
@@ -76,12 +85,18 @@ func _ready():
 	$JumpscareOverlay/WhiskJumpscareSound.process_mode = Node.PROCESS_MODE_ALWAYS
 	fade_rect.modulate.a = 0.0
 	jumpscare_idle.visible = false
+	# remember how the jumpscare visuals start, so they can be put back after each use
+	murk_scare_base_scale = murk_scare.scale
+	murk_scare_base_pos = murk_scare.position
+	whisk_scare_base_scale = jumpscare_scare.scale
+	jumpscare_bg_base_color = jumpscare_background.color
 	get_out.visible = false
 	get_out.modulate.a = 1.0
 	gameManager.door_opened.connect(on_door_opened)
 	gameManager.entity_started.connect(spawn_entity)
 	gameManager.light_broken.connect(_on_light_broken_dark)
-	gameManager.fake_door_opened.connect(func(): trigger_jumpscare("Dupe"))
+	gameManager.fake_door_opened.connect(func(): gameManager.damage_player(60, "Mimic", true))
+	gameManager.jumpscare_requested.connect(trigger_jumpscare)
 	if start_room == null or room_scenes.is_empty():
 		return
 
@@ -280,7 +295,7 @@ func spawn_entity():
 	$EntityLayer.add_child(entity_instance)
 	entity_instance.path_provider = get_entity_path
 	entity_instance.lamp_provider = get_lamp_positions
-	entity_instance.caught_player.connect(func(): trigger_jumpscare("Whisk"))
+	entity_instance.caught_player.connect(func(): gameManager.damage_player(gameManager.LETHAL_DAMAGE, "Whisk", true))
 	entity_instance.begin()
 
 # Returns the path points of ANY room, even one that isn't loaded
@@ -327,10 +342,9 @@ func flash_get_out(p: float):
 	flash_id += 1
 	var my_id = flash_id
 	var f = get_out
-	var calm = gameManager.reduce_flashing
-
+	var calm = gameManager.reduce_flashing 
 	f.pivot_offset = f.size / 2.0   # so it scales from the center
-	var duration = lerp(0.05, 0.2, p) * randf_range(0.7, 1.0)
+	var duration = lerp(0.05, 0.1, p) * randf_range(0.7, 1.0)
 	var s = lerp(1.0, 1.35, p)
 	var alpha = lerp(0.45, 1.0, p)
 	var tint = Color.WHITE
@@ -338,7 +352,7 @@ func flash_get_out(p: float):
 	if calm:
 		# one soft, steady flash
 		duration = 0.25
-		alpha = 0.6
+		alpha = lerp(0.25, 0.8, p)
 		f.position = Vector2.ZERO
 		f.flip_h = false
 	else:
@@ -394,27 +408,40 @@ func fade_stash_dim_to(target: float, time: float):
 
 func trigger_jumpscare(killer: String):
 	set_stash_dim(0.0)
-	if is_dying:
-		return   # already caught by something else
-	is_dying = true
-	gameManager.is_dying = true
-	is_transitioning = true
-	murk_countdown = -1.0
-	remove_murk()
-	gameManager.reset_items()
-	player.set_physics_process(false)
+	# the damage was already applied by gameManager.damage_player(), so hp tells us what this hit means
+	var lethal = gameManager.hp <= 0
+
+	if lethal:
+		if is_dying:
+			return   # already caught by something else
+		is_dying = true
+		gameManager.is_dying = true
+		is_transitioning = true
+		murk_countdown = -1.0
+		remove_murk()
+		gameManager.reset_items()
+		player.set_physics_process(false)
+	else:
+		if is_dying or jumpscare_busy:
+			return   # a death or another jumpscare is already playing
+		jumpscare_busy = true
+
 	if not gameManager.jumpscares_disabled:
 		# use this entity's own jumpscare image and sound
-		if killer == "Murk":
-			#jumpscare_overlay.texture = murk_jumpscare_texture
-			jumpscare_sound = $JumpscareOverlay/MurkJumpscareSound
-		else:
-			#jumpscare_overlay.texture = whisk_jumpscare_texture
-			jumpscare_sound = whisk_jumpscare_sound
+		match killer:
+			"Murk":
+				jumpscare_sound = murk_jumpscare_sound
+			"Whisk":
+				jumpscare_sound = whisk_jumpscare_sound
 
 		get_tree().paused = true
 		await play_jumpscare(killer)
 		get_tree().paused = false
+
+	# you survived this one: clean up and carry on playing
+	if not lethal:
+		_after_survived_jumpscare(killer)
+		return
 
 	var screen = DEATH_SCREEN.instantiate()
 	add_child(screen)
@@ -441,6 +468,30 @@ func trigger_jumpscare(killer: String):
 			get_tree().change_scene_to_file(main_menu_path)
 		"quit":
 			get_tree().quit()
+
+# After a jumpscare that didn't kill: hide its visuals, remove Murk, and let the game go on
+func _after_survived_jumpscare(killer: String):
+	reset_jumpscare_visuals()
+	if killer == "Murk":
+		remove_murk()
+		if gameManager.get_event(gameManager.current_room_index) == "Dark":
+			murk_countdown = randf_range(MURK_REPEAT_DELAY.x, MURK_REPEAT_DELAY.y)
+		else:
+			murk_countdown = -1.0
+	jumpscare_busy = false
+
+# Puts every jumpscare image back the way it started (used after surviving one, and on restart)
+func reset_jumpscare_visuals():
+	jumpscare_background.visible = false
+	jumpscare_background.modulate.a = 1.0
+	jumpscare_background.color = jumpscare_bg_base_color
+	jumpscare_idle.visible = false
+	jumpscare_idle.scale = Vector2(0.5, 0.5)
+	jumpscare_scare.visible = false
+	jumpscare_scare.scale = whisk_scare_base_scale
+	murk_scare.visible = false
+	murk_scare.scale = murk_scare_base_scale
+	murk_scare.position = murk_scare_base_pos
 
 func play_jumpscare(killer: String):
 	if gameManager.jumpscares_disabled:
@@ -472,6 +523,8 @@ func play_jumpscare(killer: String):
 				await get_tree().create_timer(wait).timeout
 		"Murk":
 			jumpscare_background.visible = true
+			jumpscare_background.modulate.a = 1.0
+			murk_scare.modulate.a = 1.0
 			var murk_scare_start_pos = $JumpscareOverlay/MurkScare.position
 			jumpscare_sound.play()
 			$JumpscareOverlay/MurkScare.visible = true
@@ -483,7 +536,16 @@ func play_jumpscare(killer: String):
 				shake.tween_property($JumpscareOverlay/MurkScare, "position", murk_scare_start_pos + offset, 0.02)
 			shake.tween_property($JumpscareOverlay/MurkScare, "position", murk_scare_start_pos, 0.02)
 			await grow.finished
-			$JumpscareOverlay/MurkScare.visible = false
+
+			# fade out instead of vanishing
+			var fade = create_tween()
+			fade.set_parallel(true)
+			fade.tween_property(murk_scare, "modulate:a", 0.0, 0.8)
+			if gameManager.hp > 0:
+				# you survived: the black background fades too, so the game fades back in
+				fade.tween_property(jumpscare_background, "modulate:a", 0.0, 0.8)
+			await fade.finished
+			murk_scare.visible = false
 
 # Works out how dark a room should be
 func get_darkness_color(index: int) -> Color:
@@ -538,7 +600,7 @@ func spawn_murk():
 	murk_countdown = -1.0
 	murk_instance = MURK_SCENE.instantiate()
 	$MurkLayer.add_child(murk_instance)
-	murk_instance.attacked.connect(func(): trigger_jumpscare("Murk"))
+	murk_instance.attacked.connect(func(): gameManager.damage_player(gameManager.MURK_DAMAGE, "Murk", true))
 	murk_instance.killed.connect(_on_murk_killed)
 
 func _on_murk_killed():
@@ -574,9 +636,8 @@ func restart_game():
 	# clear the transition lock, otherwise load_room() returns immediately
 	is_transitioning = false
 	# hide the jumpscare visuals
-	jumpscare_idle.scale = Vector2(0.5, 0.5)
-	jumpscare_background.visible = false
-	jumpscare_background.modulate.a = 1.0
+	reset_jumpscare_visuals()
+	jumpscare_busy = false
 	# reset game data
 	gameManager.current_room_index = 0
 	gameManager.entity_room_index = -3

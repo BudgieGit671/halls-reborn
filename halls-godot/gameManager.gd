@@ -7,6 +7,8 @@ signal light_broken(room_index, lamp_id)
 signal flashlight_pressed                # hotbar -> flashlight
 signal flashlight_toggled(is_on: bool)   # flashlight -> everyone else
 signal item_collected(item_id: String)   # NEW: a container gave the player an item
+signal hp_changed(new_hp: int, old_hp: int)
+signal jumpscare_requested(source: String)
 
 var current_room_index: int = 0
 var max_room_reached: int = 0
@@ -19,6 +21,10 @@ var FAKE_DOOR_CHANCE := 0.5
 var fork_choice := {} 
 
 const SETTINGS_PATH = "user://settings.cfg"
+const WorldScript = "res://world.gd"
+# --- Player ---
+const MAX_HP: int = 100
+var hp: int = MAX_HP
 
 # --- items ---
 const FLASHLIGHT_MAX: float = 180.0
@@ -58,8 +64,8 @@ const ITEM_WORLD_TEXTURES := {
 }
 
 # --- Stash (every closet has one) ---
-const STASH_MIN_TIME: float = 8.0       # shortest time you can hide before eviction
-const STASH_MAX_TIME: float = 12.0      # longest (re-rolled every time you hide)
+const STASH_MIN_TIME: float = 6.0       # shortest time you can hide before eviction
+const STASH_MAX_TIME: float = 10.0     # longest (re-rolled every time you hide)
 const STASH_WARN_DURATION: float = 4.0  # seconds of warning flashes before eviction
 const STASH_FLASH_START: float = 1.2    # average seconds between flashes when the warning begins
 const STASH_FLASH_END: float = 0.1      # average seconds between flashes just before eviction
@@ -75,6 +81,9 @@ const STASH_LATE_EXIT_STUN: float = 1.2     # stun length for a late exit (full 
 const STASH_RING_MIN_DB: float = -75.0      # volume when the warning starts
 const STASH_RING_MAX_DB: float = -2.0       # volume at the moment of eviction
 const STASH_RING_FADE: float = 4.0          # seconds the ringing takes to fade after you leave
+const STASH_DAMAGE: int = 50
+const LETHAL_DAMAGE: int = 99999   # Whisk and Dupe: always kill, whatever MAX_HP is
+const MURK_DAMAGE: int = 40
 
 func _ready():
 	add_child(music_player)
@@ -223,6 +232,25 @@ func register_manual_container(room: int, slot_name: String, item: String):
 	if not saved.has(slot_name):
 		saved[slot_name] = {"item": item, "opened": false, "variant": 0, "spot": randi()}
 
+# Returns true if this hit started a jumpscare / death
+func damage_player(amount: int, source: String = "", jumpscare: bool = false) -> bool:
+	if is_dying or invincible:
+		return false
+
+	var old = hp
+	hp = maxi(hp - amount, 0)
+	hp_changed.emit(hp, old)
+
+	if jumpscare or hp <= 0:
+		jumpscare_requested.emit(source)
+		return true
+	return false
+
+func heal_player(amount: int):
+	var old = hp
+	hp = mini(hp + amount, MAX_HP)
+	hp_changed.emit(hp, old)
+
 # Marks a container opened and returns the item inside ("" if empty)
 func open_container(room: int, slot_name: String) -> String:
 	if not room_states.has(room) or not room_states[room]["containers"].has(slot_name):
@@ -275,7 +303,7 @@ func generate_events():
 	place_events(41,44)
 	place_events(45,47)
 	events[3] = "Whisk" 
-	#events[2] = "Dark"
+	events[2] = "Dark"
 
 func _process(delta):
 	if flicker_time_left > 0.0:
@@ -334,6 +362,8 @@ func end_entity_event():
 
 # Brings everything back to the start after dying
 func reset_run():
+	hp = MAX_HP
+	hp_changed.emit(hp, hp)
 	current_room_index = 0
 	max_room_reached = 0
 	entity_active = false
