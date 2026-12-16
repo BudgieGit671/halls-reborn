@@ -1,5 +1,6 @@
 extends Node
 
+signal crouch_changed(is_crouching: bool)
 signal fake_door_opened
 signal door_opened(direction)   # a door was used (door.gd emits, main.gd listens)
 signal entity_started           # Whisk's event begins (gameManager emits, main.gd listens)
@@ -10,6 +11,7 @@ signal item_collected(item_id: String)   # NEW: a container gave the player an i
 signal hp_changed(new_hp: int, old_hp: int)
 signal jumpscare_requested(source: String)
 
+var player_crouching: bool = false
 var current_room_index: int = 0
 var max_room_reached: int = 0
 var invincible: bool = false

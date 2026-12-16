@@ -515,13 +515,15 @@ func play_jumpscare(killer: String):
 			scare_tween.tween_property(jumpscare_scare, "scale", Vector2(100.0, 100.0), 0.3)
 			await scare_tween.finished
 			jumpscare_scare.visible = false
-			while jumpscare_sound.playing:
-				var wait = randf_range(0.01,0.04)
-				jumpscare_background.color = Color(0.703, 0.62, 0.62, 1.0)
-				await get_tree().create_timer(wait).timeout
-				jumpscare_background.color = Color(0.0, 0.0, 0.0, 1.0)
-				await get_tree().create_timer(wait).timeout
+			if !gameManager.reduce_flashing:
+				while jumpscare_sound.playing:
+					var wait = randf_range(0.01,0.04)
+					jumpscare_background.color = Color(0.703, 0.62, 0.62, 1.0)
+					await get_tree().create_timer(wait).timeout
+					jumpscare_background.color = Color(0.0, 0.0, 0.0, 1.0)
+					await get_tree().create_timer(wait).timeout
 		"Murk":
+			remove_murk()
 			jumpscare_background.visible = true
 			jumpscare_background.modulate.a = 1.0
 			murk_scare.modulate.a = 1.0
@@ -536,7 +538,7 @@ func play_jumpscare(killer: String):
 				shake.tween_property($JumpscareOverlay/MurkScare, "position", murk_scare_start_pos + offset, 0.02)
 			shake.tween_property($JumpscareOverlay/MurkScare, "position", murk_scare_start_pos, 0.02)
 			await grow.finished
-
+			
 			# fade out instead of vanishing
 			var fade = create_tween()
 			fade.set_parallel(true)
@@ -642,8 +644,9 @@ func restart_game():
 	gameManager.current_room_index = 0
 	gameManager.entity_room_index = -3
 	gameManager.entity_active = false
-	# gameManager.reset_items()   # once the item system is in
+	gameManager.reset_items()   # once the item system is in
 	# reset the player
+	player.reset_crouch()
 	player.set_hidden(false)
 	player.set_physics_process(true)
 	player.velocity = Vector2.ZERO

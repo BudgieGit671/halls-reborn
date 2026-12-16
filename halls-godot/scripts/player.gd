@@ -2,6 +2,8 @@ extends CharacterBody2D
 @onready var sprite = $AnimatedSprite2D
 const SPEED = 250
 const JUMP_VELOCITY = -500.0
+const CROUCH_SPEED = 120
+var is_crouching := false
 @export var sfx_door_open: AudioStreamPlayer
 
 var inventory: Array = [
@@ -30,7 +32,7 @@ func set_hidden(value: bool):
 		is_hiding = value
 		$Flashlight.visible = !value
 		$AnimatedSprite2D.visible = !value
-		$CollisionShape2D.disabled = value
+		apply_collision()
 		set_physics_process(!value)
 
 func stun(duration: float) -> void:
@@ -55,23 +57,66 @@ func cancel_stun() -> void:
 # Movement
 
 func _physics_process(delta: float) -> void:
-	# Add the gravity.
+	update_crouch()
 	if not is_on_floor():
 		velocity += get_gravity() * delta
-	# Handle jump.
-	if Input.is_action_pressed("jump") and is_on_floor():
+	if Input.is_action_pressed("jump") and is_on_floor() and not is_crouching:
 		velocity.y = JUMP_VELOCITY
-	# Get the input direction and handle the movement/deceleration.
-	# As good practice, you should replace UI actions with custom gameplay actions.
+	var current_speed = CROUCH_SPEED if is_crouching else SPEED
 	var direction := Input.get_axis("left", "right")
 	if direction:
-		sprite.play("walk")
+		play_anim("walk")
 		sprite.flip_h = direction < 0
-		velocity.x = direction * SPEED
+		velocity.x = direction * current_speed
 	else:
-		sprite.play("idle")
+		play_anim("idle")
 		velocity.x = move_toward(velocity.x, 0, SPEED)
 	move_and_slide()
+
+# ---------- CROUCHING ----------
+
+func update_crouch() -> void:
+	var wants_crouch = Input.is_action_pressed("crouch")
+	if wants_crouch and not is_crouching and is_on_floor():
+		set_crouching(true)
+	elif not wants_crouch and is_crouching and can_stand():
+		set_crouching(false)          # only stands up if there's room
+
+func set_crouching(value: bool) -> void:
+	is_crouching = value
+	gameManager.player_crouching = value
+	gameManager.crouch_changed.emit(value)
+	apply_collision()
+
+# Exactly one shape is active, and neither is while hiding in a closet
+func apply_collision() -> void:
+	$StandingShape.disabled = is_hiding or is_crouching
+	$CrouchShape.disabled = is_hiding or not is_crouching
+
+# Asks the physics world: would the standing shape overlap anything right now?
+func can_stand() -> bool:
+	var stand = $StandingShape
+	var query = PhysicsShapeQueryParameters2D.new()
+	query.shape = stand.shape
+	# raised 2 px so the floor under the feet doesn't count as an obstacle
+	query.transform = global_transform * Transform2D(0.0, stand.position + Vector2(0, -2))
+	query.collision_mask = collision_mask
+	query.exclude = [get_rid()]
+	return get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+# Forces standing with no check (used on restart)
+func reset_crouch() -> void:
+	is_crouching = false
+	gameManager.player_crouching = false
+	apply_collision()
+
+# plays "walk_crouch" instead of "walk" when crouching, if that animation exists
+func play_anim(anim: String) -> void:
+	var name = anim + "_crouch" if is_crouching else anim
+	if sprite.sprite_frames.has_animation(name):
+		sprite.play(name)
+	else:
+		sprite.play(anim)
 
 # Inventory
 

@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://dj23jj1fa61nk" path="res://scripts/player.gd" id="1_onrkg"]
 [ext_resource type="Texture2D" uid="uid://8wm2rh5df4qk" path="res://raw_assets/textures/sprites/player/player frames/idle.png" id="2_b26j0"]
 [ext_resource type="Texture2D" uid="uid://otkb4mm84gmq" path="res://raw_assets/textures/sprites/player/player frames/right1.png" id="3_b26j0"]
+[ext_resource type="Texture2D" uid="uid://c5hqs1nyldhjg" path="res://raw_assets/textures/sprites/player/player frames/CrouchIdle.png" id="3_jm5j8"]
 [ext_resource type="Texture2D" uid="uid://bg6gt1xaie7na" path="res://raw_assets/textures/sprites/player/player frames/Tired1.png" id="3_q13i1"]
 [ext_resource type="Texture2D" uid="uid://75lr0kl1jjx" path="res://raw_assets/textures/sprites/player/player frames/right2.png" id="4_n7ghd"]
 [ext_resource type="Texture2D" uid="uid://iew0ye676136" path="res://raw_assets/textures/sprites/player/player frames/Tired2.png" id="4_pylmc"]
@@ -16,22 +17,31 @@
 [ext_resource type="Texture2D" uid="uid://bexpo2fwsnvw3" path="res://raw_assets/textures/environment/lighting/2d_lights_and_shadows_neutral_point_light.webp" id="11_nvl01"]
 [ext_resource type="Script" uid="uid://cauwnu744tjy1" path="res://scripts/flashlight.gd" id="12_ivps1"]
 [ext_resource type="Texture2D" uid="uid://qlk6h3a3pe74" path="res://raw_assets/textures/gui/items/Poly Line.png" id="12_urp6f"]
+[ext_resource type="Texture2D" uid="uid://chjru4qb18emm" path="res://raw_assets/textures/sprites/player/player frames/CrouchWalk1.png" id="14_7hik5"]
 [ext_resource type="AudioStream" uid="uid://ba6jplq500eqk" path="res://raw_assets/audio/sfx/interactions/FLOn.wav" id="14_606se"]
+[ext_resource type="Texture2D" uid="uid://bc6awunaa0xg" path="res://raw_assets/textures/sprites/player/player frames/CrouchWalk2.png" id="15_qtqh7"]
 [ext_resource type="AudioStream" uid="uid://byoy65qvq2a1p" path="res://raw_assets/audio/sfx/interactions/FLOff.wav" id="15_u1c27"]
+[ext_resource type="Texture2D" uid="uid://c6xsg4oqynu1f" path="res://raw_assets/textures/sprites/player/player frames/CrouchWalk3.png" id="16_2wuci"]
+[ext_resource type="Texture2D" uid="uid://d4j77e76nyrw" path="res://raw_assets/textures/sprites/player/player frames/CrouchWalk4.png" id="17_iruf7"]
+[ext_resource type="Texture2D" uid="uid://c7ao8xfi6b5xh" path="res://raw_assets/textures/sprites/player/player frames/CrouchWalk5.png" id="18_j5n4i"]
+[ext_resource type="Texture2D" uid="uid://cuf6m1l01otda" path="res://raw_assets/textures/sprites/player/player frames/CrouchWalk6.png" id="19_634y6"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_fkdx4"]
 animations = [{
-"frames": [],
-"loop": 1,
-"name": &"crouch",
-"speed": 5.0
-}, {
 "frames": [{
 "duration": 1.0,
 "texture": ExtResource("2_b26j0")
 }],
 "loop": 1,
 "name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_jm5j8")
+}],
+"loop": 1,
+"name": &"idle_crouch",
 "speed": 5.0
 }, {
 "frames": [{
@@ -73,10 +83,36 @@ animations = [{
 "loop": 1,
 "name": &"walk",
 "speed": 15.0
+}, {
+"frames": [{
+"duration": 0.5,
+"texture": ExtResource("14_7hik5")
+}, {
+"duration": 0.5,
+"texture": ExtResource("15_qtqh7")
+}, {
+"duration": 0.5,
+"texture": ExtResource("16_2wuci")
+}, {
+"duration": 0.5,
+"texture": ExtResource("17_iruf7")
+}, {
+"duration": 0.5,
+"texture": ExtResource("18_j5n4i")
+}, {
+"duration": 0.5,
+"texture": ExtResource("19_634y6")
+}],
+"loop": 1,
+"name": &"walk_crouch",
+"speed": 5.0
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_iotsf"]
 height = 87.50002
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_q13i1"]
+height = 62.50004
 
 [node name="player" type="CharacterBody2D" unique_id=1038246796 node_paths=PackedStringArray("sfx_door_open") groups=["player"]]
 z_index = 100
@@ -91,12 +127,18 @@ sfx_door_open = NodePath("DoorOpen")
 z_index = 1
 scale = Vector2(0.24446213, 0.24359223)
 sprite_frames = SubResource("SpriteFrames_fkdx4")
-animation = &"tired"
+animation = &"idle"
+frame_progress = 0.6229381
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1983545743]
+[node name="StandingShape" type="CollisionShape2D" parent="." unique_id=1983545743]
 position = Vector2(7.4505795e-07, 3.8743015e-06)
 scale = Vector2(0.9999995, 0.9999995)
 shape = SubResource("CapsuleShape2D_iotsf")
+
+[node name="CrouchShape" type="CollisionShape2D" parent="." unique_id=1444869766]
+position = Vector2(0, 12.499999)
+scale = Vector2(0.9999994, 0.9999994)
+shape = SubResource("CapsuleShape2D_q13i1")
 
 [node name="DoorOpen" type="AudioStreamPlayer" parent="." unique_id=2087053406]
 stream = ExtResource("10_n7ghd")
