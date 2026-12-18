@@ -12,7 +12,11 @@ const INTRO_TIME := 0.8                  # how long the slide-in from the top ta
 @export var hit_radius := 70.0                # how close the click must be, in pixels
 @export var max_alpha := 1                  # how visible it gets (lower = harder to spot)
 @export var center_offset := Vector2(0, -60)  # circle around the player's body, not their feet
+@export var scare_range := 500.0     # how far the beam reaches, in screen pixels
+@export var scare_angle := 22.0      # half-width of the beam, in degrees
+@export var scare_hold := 0.4        # seconds in the beam before it flees
 
+var lit_time := 0.0
 var total_time := 4.0
 var time_left := 4.0
 var angle := -PI / 2      # -PI/2 = the top of the oval, so it enters from above
@@ -78,6 +82,15 @@ func _process(delta):
 	update_sound_position()
 	if done:
 		return
+		# the flashlight beam scares it away
+	if intro > 0.5:                      # only once it's visibly on screen
+		if is_lit_by_flashlight():
+			lit_time += delta
+			if lit_time >= scare_hold:
+				scare_away()
+				return
+		else:
+			lit_time = maxf(lit_time - delta * 2.0, 0.0)
 	time_left -= delta
 	if time_left <= 0.0:
 		attack()
@@ -94,6 +107,8 @@ func _process(delta):
 	var t = 1.0 - pow(1.0 - intro, 3.0)
 	position = start_pos.lerp(orbit_pos, t)
 	modulate.a = intro * max_alpha   # fades in slowly
+	if lit_time > 0.0:
+		position += Vector2(randf_range(-4, 4), randf_range(-4, 4)) * (lit_time / scare_hold)
 
 func _input(event):
 	if done:
@@ -103,6 +118,40 @@ func _input(event):
 		if get_global_mouse_position().distance_to(global_position) <= hit_radius * scale.x:
 			get_viewport().set_input_as_handled()
 			die()
+
+# Is the flashlight on, and is Murk inside its beam?
+func is_lit_by_flashlight() -> bool:
+	var player = get_tree().get_first_node_in_group("player")
+	if player == null:
+		return false
+	var light = player.get_node_or_null("Flashlight")
+	if light == null or not light.is_on:
+		return false
+	# everything in screen space, where Murk lives
+	var origin = get_viewport().get_canvas_transform() * light.global_position
+	var to_murk = position - origin
+	if to_murk.length() > scare_range:
+		return false
+	var beam = Vector2.RIGHT.rotated(light.global_rotation)   # the direction the light points
+	return absf(beam.angle_to(to_murk)) <= deg_to_rad(scare_angle)
+
+# Runs away from the player and disappears
+func scare_away():
+	done = true
+	killed.emit()      # same bookkeeping as being clicked: World schedules the next Murk
+
+	if is_instance_valid(appear_sound):
+		appear_sound.queue_free()
+	if is_instance_valid(death_sound):
+		death_sound.pitch_scale = randf_range(1.3, 1.5)   # higher pitched, like a shriek
+		death_sound.play()
+
+	var away = (position - get_center()).normalized()
+	var tween = create_tween()
+	tween.tween_property(self, "position", position + away * 700.0, 0.35)
+	tween.parallel().tween_property(self, "modulate:a", 0.0, 0.35)
+	await tween.finished
+	queue_free()
 
 func die():
 	done = true

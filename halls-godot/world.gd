@@ -39,6 +39,12 @@ const MURK_REPEAT_DELAY := Vector2(10.0, 20.0)
 @export_range(0.0, 1.0) var murk_chance := 0.9
 var murk_instance = null
 var murk_countdown := -1.0    # -1 = no Murk scheduled
+const MURK_BROKEN_THRESHOLD := 0.5   # fraction of broken lamps that makes a room dark enough (0.01 = any broken lamp)
+const MURK_DURING_ENTITY := true     # false = Murk waits until Whisk's event is over
+var murk_rolled := false             # true once this room visit has already rolled for a Murk
+const MURK_FLASHLIGHT_SLOWDOWN := 0.4      # the countdown ticks at 40% speed while the flashlight is on
+const MURK_FLASHLIGHT_SKIP_CHANCE := 0.3   # chance it doesn't show up at all when the countdown ends
+var flashlight_on := false
 
 # WHISK
 
@@ -97,9 +103,11 @@ func _ready():
 	gameManager.light_broken.connect(_on_light_broken_dark)
 	gameManager.fake_door_opened.connect(func(): gameManager.damage_player(60, "Mimic", true))
 	gameManager.jumpscare_requested.connect(trigger_jumpscare)
+	gameManager.flashlight_toggled.connect(func(on: bool): flashlight_on = on)
 	if start_room == null or room_scenes.is_empty():
 		return
-
+	if not MURK_DURING_ENTITY and gameManager.entity_active:
+		return      # Murk waits until Whisk's rush is over
 	load_room(0, "SpawnLeft")
 
 func ambient_sound(index):
@@ -474,7 +482,7 @@ func _after_survived_jumpscare(killer: String):
 	reset_jumpscare_visuals()
 	if killer == "Murk":
 		remove_murk()
-		if gameManager.get_event(gameManager.current_room_index) == "Dark":
+		if is_room_murky(gameManager.current_room_index):
 			murk_countdown = randf_range(MURK_REPEAT_DELAY.x, MURK_REPEAT_DELAY.y)
 		else:
 			murk_countdown = -1.0
@@ -578,25 +586,50 @@ func update_darkness(index: int, instant: bool):
 func _on_light_broken_dark(room: int, _lamp_id: int):
 	if room == gameManager.current_room_index:
 		update_darkness(room, false)
-		
+		if murk_countdown < 0.0 and not is_instance_valid(murk_instance) \
+				and not is_transitioning and not is_dying:
+			_roll_murk()
 # ---------- MURK ----------
 
-# Called when a room finishes loading: decides if a Murk will come
+# Dark event rooms, or rooms whose lamps are mostly broken
+func is_room_murky(index: int) -> bool:
+	if gameManager.get_event(index) == "Dark":
+		return true
+	var total = get_lamp_positions(index).size()
+	if total == 0:
+		return false
+	var broken = gameManager.broken_lights.get(index, {}).size()
+	return float(broken) / total >= MURK_BROKEN_THRESHOLD
+
+# Called when a room finishes loading
 func schedule_murk():
-	var is_dark = gameManager.get_event(gameManager.current_room_index) == "Dark"
-	if is_dark and randf() < murk_chance:
+	murk_rolled = false
+	murk_countdown = -1.0
+	_roll_murk()
+
+# Rolls once per room visit, if the room is murky
+func _roll_murk():
+	if murk_rolled or not is_room_murky(gameManager.current_room_index):
+		return
+	murk_rolled = true
+	if randf() < murk_chance:
 		murk_countdown = randf_range(MURK_FIRST_DELAY.x, MURK_FIRST_DELAY.y)
-	else:
-		murk_countdown = -1.0
 
 func _process(delta):
 	if murk_countdown < 0.0 or is_transitioning or is_dying or get_tree().paused:
 		return
+	if not MURK_DURING_ENTITY and gameManager.entity_active:
+		return
 	if is_instance_valid(murk_instance):
 		return   # one at a time
-	murk_countdown -= delta
+
+	murk_countdown -= delta * (MURK_FLASHLIGHT_SLOWDOWN if flashlight_on else 1.0)
 	if murk_countdown <= 0.0:
-		spawn_murk()
+		if flashlight_on and randf() < MURK_FLASHLIGHT_SKIP_CHANCE:
+			# scared off before it even appeared: try again later
+			murk_countdown = randf_range(MURK_REPEAT_DELAY.x, MURK_REPEAT_DELAY.y)
+		else:
+			spawn_murk()
 
 func spawn_murk():
 	murk_countdown = -1.0
@@ -607,8 +640,8 @@ func spawn_murk():
 
 func _on_murk_killed():
 	murk_instance = null
-	# still in a dark room: another one will come eventually
-	if gameManager.get_event(gameManager.current_room_index) == "Dark":
+	# still murky: another one will come eventually
+	if is_room_murky(gameManager.current_room_index):
 		murk_countdown = randf_range(MURK_REPEAT_DELAY.x, MURK_REPEAT_DELAY.y)
 
 func remove_murk():
@@ -637,6 +670,7 @@ func restart_game():
 	player.cancel_stun()
 	# clear the transition lock, otherwise load_room() returns immediately
 	is_transitioning = false
+	flashlight_on = false
 	# hide the jumpscare visuals
 	reset_jumpscare_visuals()
 	jumpscare_busy = false

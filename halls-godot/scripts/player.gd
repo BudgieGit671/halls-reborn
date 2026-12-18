@@ -4,6 +4,7 @@ const SPEED = 250
 const JUMP_VELOCITY = -500.0
 const CROUCH_SPEED = 120
 var is_crouching := false
+var crouch_toggled := false   # the remembered state in toggle mode
 @export var sfx_door_open: AudioStreamPlayer
 
 var inventory: Array = [
@@ -76,11 +77,20 @@ func _physics_process(delta: float) -> void:
 # ---------- CROUCHING ----------
 
 func update_crouch() -> void:
-	var wants_crouch = Input.is_action_pressed("crouch")
+	var wants_crouch: bool
+	if gameManager.toggle_crouch:
+		# press once to crouch, press again to stand
+		if Input.is_action_just_pressed("crouch") and (is_on_floor() or is_crouching):
+			crouch_toggled = not crouch_toggled
+		wants_crouch = crouch_toggled
+	else:
+		crouch_toggled = false              # switching back to hold mode clears the toggle
+		wants_crouch = Input.is_action_pressed("crouch")
+
 	if wants_crouch and not is_crouching and is_on_floor():
 		set_crouching(true)
 	elif not wants_crouch and is_crouching and can_stand():
-		set_crouching(false)          # only stands up if there's room
+		set_crouching(false)                # still only stands if there's room
 
 func set_crouching(value: bool) -> void:
 	is_crouching = value
@@ -107,6 +117,7 @@ func can_stand() -> bool:
 # Forces standing with no check (used on restart)
 func reset_crouch() -> void:
 	is_crouching = false
+	crouch_toggled = false
 	gameManager.player_crouching = false
 	apply_collision()
 

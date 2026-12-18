@@ -337,6 +337,10 @@ layout_mode = 2
 offset_transform_enabled = true
 text = "Invincibility (DEBUG ONLY!)"
 
+[node name="ToggleCrouch" type="CheckButton" parent="SettingsMenu/VBoxContainer" unique_id=118229850]
+layout_mode = 2
+text = "Use toggle crouch"
+
 [node name="TransBlocker" type="ColorRect" parent="." unique_id=465572083]
 visible = false
 z_index = 100
@@ -357,3 +361,4 @@ color = Color(0, 0, 0, 0)
 [connection signal="toggled" from="SettingsMenu/VBoxContainer/Interactions" to="." method="_on_interactions_toggled"]
 [connection signal="pressed" from="SettingsMenu/VBoxContainer/Invincible" to="." method="_on_invincible_pressed"]
 [connection signal="toggled" from="SettingsMenu/VBoxContainer/Invincible" to="." method="_on_invincible_toggled"]
+[connection signal="toggled" from="SettingsMenu/VBoxContainer/ToggleCrouch" to="." method="_on_toggle_crouch_toggled"]

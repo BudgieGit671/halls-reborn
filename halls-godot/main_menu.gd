@@ -35,6 +35,7 @@ func _ready() -> void:
 	$SettingsMenu/VBoxContainer/Jumpscares.button_pressed = gameManager.jumpscares_disabled
 	$SettingsMenu/VBoxContainer/Interactions.button_pressed = gameManager.indicators_disabled
 	$SettingsMenu/VBoxContainer/ReduceFlashing.button_pressed = gameManager.reduce_flashing
+	$SettingsMenu/VBoxContainer/ToggleCrouch.button_pressed = gameManager.toggle_crouch
 	_thunder_loop()
 
 func _process(delta: float) -> void:
@@ -153,6 +154,7 @@ func _on_settings_pressed() -> void:
 
 func _on_quit_pressed() -> void:
 	$ButtonPress.play()
+	gameManager.save_settings()
 	await $ButtonPress.finished
 	get_tree().quit()
 
@@ -176,4 +178,8 @@ func _on_interactions_toggled(toggled_on: bool) -> void:
 
 func _on_reduce_flashing_toggled(toggled_on: bool) -> void:
 	gameManager.reduce_flashing = toggled_on
+	gameManager.save_settings()
+
+func _on_toggle_crouch_toggled(toggled_on: bool) -> void:
+	gameManager.toggle_crouch = toggled_on
 	gameManager.save_settings()

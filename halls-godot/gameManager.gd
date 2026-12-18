@@ -18,6 +18,7 @@ var invincible: bool = false
 var jumpscares_disabled: bool = false
 var indicators_disabled: bool = false
 var reduce_flashing: bool = false
+var toggle_crouch: bool = false   # false = hold to crouch, true = press to toggle
 var is_dying = false
 var FAKE_DOOR_CHANCE := 0.5
 var fork_choice := {} 
@@ -66,7 +67,7 @@ const ITEM_WORLD_TEXTURES := {
 }
 
 # --- Stash (every closet has one) ---
-const STASH_MIN_TIME: float = 6.0       # shortest time you can hide before eviction
+const STASH_MIN_TIME: float = 8.0       # shortest time you can hide before eviction
 const STASH_MAX_TIME: float = 10.0     # longest (re-rolled every time you hide)
 const STASH_WARN_DURATION: float = 4.0  # seconds of warning flashes before eviction
 const STASH_FLASH_START: float = 1.2    # average seconds between flashes when the warning begins
@@ -87,6 +88,64 @@ const STASH_DAMAGE: int = 50
 const LETHAL_DAMAGE: int = 99999   # Whisk and Dupe: always kill, whatever MAX_HP is
 const MURK_DAMAGE: int = 40
 
+# ---------- EVENT GENERATION ----------
+const EVENT_ROOMS: int = 100
+
+# One entry per entity. Add another entry here when you add a new entity.
+const ENTITY_RULES := {
+	"Whisk": {
+		"first_room": 3,        # never appears before this room
+		"min_gap": 4,           # rooms of silence after one appears
+		"max_gap": 14,          # forced by now (set very high to disable)
+		"base_chance": 0.12,    # chance per room once min_gap has passed
+		"ramp": 0.06,           # extra chance for each further room without one
+		"max_chance": 0.6,
+	},
+}
+
+const DARK_FIRST_ROOM: int = 3
+const DARK_CHANCE: float = 0.25    # your old code actually used 1 in 3
+
+# Leave empty for normal play. While testing, force events: {3: "Whisk", 2: "Dark"}
+const TEST_EVENTS := {}
+const DEBUG_EVENTS: bool = true   # prints the generated events at the start of each run
+
+func generate_events():
+	events.clear()
+	events.resize(EVENT_ROOMS)
+
+	# 1) entities, rolled room by room
+	for entity in ENTITY_RULES:
+		var rule = ENTITY_RULES[entity]
+		var last_room: int = rule["first_room"] - rule["min_gap"]
+		for room in range(rule["first_room"], EVENT_ROOMS):
+			if events[room] != "":
+				continue                         # another entity already took this room
+			var gap = room - last_room
+			if gap < rule["min_gap"]:
+				continue
+			var chance = minf(rule["base_chance"] + (gap - rule["min_gap"]) * rule["ramp"], rule["max_chance"])
+			if gap >= rule["max_gap"] or randf() < chance:
+				events[room] = entity
+				last_room = room
+
+	# 2) dark rooms, only on empty rooms whose neighbours are also empty
+	for room in range(DARK_FIRST_ROOM, EVENT_ROOMS - 1):
+		if events[room] == "" and events[room - 1] == "" and events[room + 1] == "" \
+				and randf() < DARK_CHANCE:
+			events[room] = "Dark"
+
+	# 3) forced test events
+	for room in TEST_EVENTS:
+		events[room] = TEST_EVENTS[room]
+
+	if DEBUG_EVENTS:
+		var found := []
+		for i in events.size():
+			if events[i] != "":
+				found.append("%d:%s" % [i, events[i]])
+		print("Events this run: ", ", ".join(found))
+
 func _ready():
 	add_child(music_player)
 	load_settings()
@@ -100,6 +159,7 @@ func save_settings() -> void:
 	config.set_value("Gameplay","jumpscares_disabled",jumpscares_disabled)
 	config.set_value("Gameplay","indicators_disabled",indicators_disabled)
 	config.set_value("Gameplay","reduce_flashing",reduce_flashing)
+	config.set_value("Gameplay","toggle_crouch",toggle_crouch)
 	var error = config.save(SETTINGS_PATH)
 	if error != OK:
 		print("Failed to save settings: ", error)
@@ -114,6 +174,7 @@ func load_settings() -> void:
 	jumpscares_disabled = config.get_value("Gameplay", "jumpscares_disabled", false)
 	indicators_disabled = config.get_value("Gameplay", "indicators_disabled", false)
 	reduce_flashing = config.get_value("Gameplay", "reduce_flashing", false)
+	toggle_crouch = config.get_value("Gameplay", "toggle_crouch", false)
 
 func get_item_world_texture(item_id: String) -> Texture2D:
 	var path: String = ITEM_WORLD_TEXTURES.get(item_id, "")
@@ -294,19 +355,6 @@ var music_player := AudioStreamPlayer.new()
 var _music_tween: Tween
 
 
-func generate_events():
-	events.clear()
-	events.resize(100)
-	place_events(3, 10)
-	place_events(11, 17)
-	place_events(18,24)
-	place_events(25,35)
-	place_events(36,40)
-	place_events(41,44)
-	place_events(45,47)
-	events[3] = "Whisk" 
-	events[2] = "Dark"
-
 func _process(delta):
 	if flicker_time_left > 0.0:
 		flicker_time_left -= delta
@@ -326,14 +374,6 @@ func break_light(room: int, lamp_id: int):
 	broken_lights[room][lamp_id] = true
 	light_broken.emit(room, lamp_id)
 
-# Puts one Whisk in the range, then sprinkles "Dark" rooms around it
-func place_events(from_room: int, to_room: int):
-	events[randi_range(from_room, to_room)] = "Whisk"
-	for i in range(from_room, to_room):
-		# Dark rooms only go on empty slots whose neighbours are also empty
-		if events[i] == "" and events[i - 1] == "" and events[i + 1] == "":
-			if randi() % 3 == 1:   # 1 in 5 chance
-				events[i] = "Dark"
 
 # Safe lookup: returns "" outside the list instead of crashing
 func get_event(index: int) -> String:
