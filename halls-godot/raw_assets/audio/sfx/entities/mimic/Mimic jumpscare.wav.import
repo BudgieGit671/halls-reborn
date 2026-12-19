@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://ckotmq7r1oges"
+path="res://.godot/imported/Mimic jumpscare.wav-aeba3c4f1616e612649f9497e6e65f9b.sample"
+
+[deps]
+
+source_file="res://raw_assets/audio/sfx/entities/mimic/Mimic jumpscare.wav"
+dest_files=["res://.godot/imported/Mimic jumpscare.wav-aeba3c4f1616e612649f9497e6e65f9b.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

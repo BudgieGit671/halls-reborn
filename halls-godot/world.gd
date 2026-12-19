@@ -45,6 +45,7 @@ var murk_rolled := false             # true once this room visit has already rol
 const MURK_FLASHLIGHT_SLOWDOWN := 0.4      # the countdown ticks at 40% speed while the flashlight is on
 const MURK_FLASHLIGHT_SKIP_CHANCE := 0.3   # chance it doesn't show up at all when the countdown ends
 var flashlight_on := false
+const MURK_LAYER_BOOST := 0.35   # how much lighter Murk's layer is than the room (0 = same, 1 = fully bright)
 
 # WHISK
 
@@ -53,6 +54,21 @@ var flashlight_on := false
 
 @export var mimic_jumpscare_texture: TextureRect
 @export var mimic_jumpscare_sound: AudioStreamPlayer
+
+# STILL
+
+@export var still_jumpscare_sound: AudioStreamPlayer
+var still_flashing := false
+const STILL_SCRIPT = preload("res://scripts/still.gd")
+const STILL_MIN_SPAWN_DISTANCE := 250.0
+var still_instance = null
+var still_countdown := -1.0
+const STILL_PATH_RANGE := Vector2(0.3, 0.7)   # only this fraction of the path is used (0 = start, 1 = end)
+const STILL_BOUNDS_MARGIN := 120.0            # keep this far inside the room's camera bounds
+const STILL_BREAK_LIGHTS := true
+const STILL_BREAK_RADIUS := 0.0    # 0 = every lamp in the room; otherwise only lamps within this many px
+const STILL_BREAK_SPREAD := 0.8    # seconds the breaking takes to spread across all lamps
+const STILL_SPAWN_RANGE_FACTOR := 0.5   # spawn within this fraction of its detection range
 
 @export var lit_color := Color(1, 1, 1)                  # room with all lamps working
 @export var broken_color := Color(0.04, 0.04, 0.07)      # every lamp destroyed
@@ -198,6 +214,7 @@ func load_room(index: int, spawn_name: String):
 	gameManager.on_room_changed(gameManager.current_room_index)
 	update_darkness(gameManager.current_room_index, true)
 	schedule_murk()
+	schedule_still()
 	# tell Whisk which room is on screen; it shows itself if it's in that room
 	if is_instance_valid(entity_instance):
 		entity_instance.set_loaded_room(gameManager.current_room_index)
@@ -403,7 +420,7 @@ func _apply_dim(amount: float):
 	var total = clamp(stash_dim + dim_spike, 0.0, 1.0)
 	var c = base_darkness_color.lerp(Color.BLACK, total)
 	darkness.color = c
-	murk_darkness.color = c.lerp(Color.WHITE, 0.35)
+	murk_darkness.color = murk_layer_color(c)
 
 # Smoothly brings the light back (when the player leaves or is thrown out)
 func fade_stash_dim_to(target: float, time: float):
@@ -441,7 +458,7 @@ func trigger_jumpscare(killer: String):
 				jumpscare_sound = murk_jumpscare_sound
 			"Whisk":
 				jumpscare_sound = whisk_jumpscare_sound
-
+			
 		get_tree().paused = true
 		await play_jumpscare(killer)
 		get_tree().paused = false
@@ -556,6 +573,11 @@ func play_jumpscare(killer: String):
 				fade.tween_property(jumpscare_background, "modulate:a", 0.0, 0.8)
 			await fade.finished
 			murk_scare.visible = false
+		"Still":
+			await play_still_jumpscare()
+		"Mimic":
+			mimic_jumpscare_sound.play()
+			await mimic_jumpscare_sound.finished
 
 # Works out how dark a room should be
 func get_darkness_color(index: int) -> Color:
@@ -576,11 +598,11 @@ func update_darkness(index: int, instant: bool):
 	var target = base_darkness_color.lerp(Color.BLACK, stash_dim)
 	if instant:
 		darkness.color = target
-		murk_darkness.color = target.lerp(Color.WHITE, 0.35)
+		murk_darkness.color = murk_layer_color(target)
 		return
 	var tween = create_tween()
 	tween.tween_property(darkness, "color", target, 0.2)
-	tween.parallel().tween_property(murk_darkness, "color", target, 0.2)
+	tween.parallel().tween_property(murk_darkness, "color", murk_layer_color(target), 0.2)
 
 # a lamp broke in the room you're standing in: get a bit darker
 func _on_light_broken_dark(room: int, _lamp_id: int):
@@ -616,6 +638,7 @@ func _roll_murk():
 		murk_countdown = randf_range(MURK_FIRST_DELAY.x, MURK_FIRST_DELAY.y)
 
 func _process(delta):
+	_process_still(delta)
 	if murk_countdown < 0.0 or is_transitioning or is_dying or get_tree().paused:
 		return
 	if not MURK_DURING_ENTITY and gameManager.entity_active:
@@ -648,6 +671,157 @@ func remove_murk():
 	if is_instance_valid(murk_instance):
 		murk_instance.queue_free()
 	murk_instance = null
+
+func murk_layer_color(c: Color) -> Color:
+	return c.lerp(Color.WHITE, MURK_LAYER_BOOST)
+
+# ---------- STILL ----------
+
+func schedule_still():
+	still_countdown = -1.0
+	if gameManager.roll_still(gameManager.current_room_index):
+		still_countdown = randf_range(gameManager.STILL_SPAWN_DELAY.x, gameManager.STILL_SPAWN_DELAY.y)
+	print("schedule_still -> countdown=", still_countdown)
+
+func _process_still(delta):
+	if still_countdown < 0.0 or is_transitioning or is_dying or get_tree().paused:
+		return
+	still_countdown -= delta
+	if still_countdown <= 0.0:
+		spawn_still()
+
+func spawn_still():
+	print("spawn_still called")
+	still_countdown = -1.0
+	if is_instance_valid(still_instance) or current_instance == null:
+		return
+
+	# where is the player relative to the closets right now?
+	var trap = null
+	var hiding_in = null
+	for c in current_instance.get_children():
+		if not ("hidden_here" in c and "player_inside" in c):
+			continue   # not a closet
+		if c.hidden_here:
+			hiding_in = c
+		elif c.player_inside:
+			trap = c
+
+	still_instance = STILL_SCRIPT.new()
+	current_instance.add_child(still_instance)
+	still_instance.global_position = pick_still_position(gameManager.current_room_index)
+	gameManager.still_active = true
+	gameManager.still_trap_closet = trap               # entering it = instant death
+	gameManager.still_exit_punish = hiding_in != null  # leaving it = big damage
+	print("Still spawned at ", still_instance.global_position, " player at ", player.global_position)
+	if STILL_BREAK_LIGHTS:
+		break_still_lights(still_instance.global_position)
+
+func pick_still_position(index: int) -> Vector2:
+	var all := PackedVector2Array()
+	var markers = current_instance.get_node_or_null("StillSpawns")
+	if markers:
+		for m in markers.get_children():
+			if m is Node2D:
+				all.append(m.global_position)
+	if all.is_empty():
+		var path := get_entity_path(index)
+		if not path.is_empty():
+			var from := int(path.size() * STILL_PATH_RANGE.x)
+			var to := maxi(int(path.size() * STILL_PATH_RANGE.y), from + 1)
+			all = path.slice(from, to)
+	if all.is_empty():
+		return player.global_position + Vector2(300, -80)
+
+	var inside := Rect2()
+	var has_bounds := false
+	var bounds = current_instance.get_node_or_null("CameraBounds")
+	if bounds:
+		var tl: Vector2 = bounds.get_node("TopLeft").global_position
+		var br: Vector2 = bounds.get_node("BotRight").global_position
+		inside = Rect2(tl, br - tl).grow(-STILL_BOUNDS_MARGIN)
+		has_bounds = true
+
+	var max_dist = gameManager.STILL_RANGE * STILL_SPAWN_RANGE_FACTOR
+	var good := PackedVector2Array()
+	for p in all:
+		if has_bounds and not inside.has_point(p):
+			continue
+		var d = p.distance_to(player.global_position)
+		if d < STILL_MIN_SPAWN_DISTANCE or d > max_dist:
+			continue
+		good.append(p)
+	if not good.is_empty():
+		return good[randi() % good.size()]
+
+	# nothing qualified: take the candidate closest to the player so it still lands as near as possible
+	var best: Vector2 = all[0]
+	for p in all:
+		if p.distance_to(player.global_position) < best.distance_to(player.global_position):
+			best = p
+	return best
+
+# breaks the room's lamps one by one, nearest to the Still first
+func break_still_lights(origin: Vector2):
+	var room = gameManager.current_room_index
+	var lamps = get_lamp_positions(room)
+	var order := []
+	for i in lamps.size():
+		var d = lamps[i].distance_to(origin)
+		if STILL_BREAK_RADIUS > 0.0 and d > STILL_BREAK_RADIUS:
+			continue
+		if gameManager.is_light_broken(room, i):
+			continue
+		order.append({"id": i, "d": d})
+	order.sort_custom(func(a, b): return a["d"] < b["d"])
+
+	var wait = STILL_BREAK_SPREAD / maxf(order.size(), 1.0)
+	for entry in order:
+		# stop if the player left the room or died while this was spreading
+		if gameManager.current_room_index != room or is_dying:
+			return
+		gameManager.break_light(room, entry["id"])
+		await get_tree().create_timer(wait).timeout
+
+func play_still_jumpscare():
+	var vp := get_viewport_rect().size
+	var start_pos := vp / 2.0
+	var start_scale := 1.0
+	if is_instance_valid(still_instance):
+		# start exactly where the real Still is on screen, at the size it appears
+		var ct := get_viewport().get_canvas_transform()
+		start_pos = ct * still_instance.global_position
+		start_scale = ct.get_scale().x
+		still_instance.visible = false
+
+	jumpscare_background.visible = true
+	jumpscare_background.modulate.a = 1.0
+	jumpscare_background.color = Color.BLACK
+
+	var scare = STILL_SCRIPT.new()
+	scare.scare_mode = true
+	jumpscare_overlay.add_child(scare)           # added last, so it draws above the background
+	scare.position = start_pos
+	scare.scale = Vector2.ONE * start_scale
+
+	if still_jumpscare_sound:
+		still_jumpscare_sound.play()
+	still_flashing = true
+	if not gameManager.reduce_flashing:
+		_still_flash_loop()                      # runs alongside the animation
+
+	await scare.run_jumpscare(still_jumpscare_sound)
+
+	still_flashing = false
+	scare.queue_free()
+	jumpscare_background.color = Color.BLACK
+
+func _still_flash_loop():
+	var colors := [Color(0.85, 0.0, 0.0), Color(1.0, 0.9, 0.9), Color.BLACK, Color(0.45, 0.0, 0.0)]
+	while still_flashing:
+		jumpscare_background.color = colors[randi() % colors.size()]
+		await get_tree().create_timer(randf_range(0.01, 0.04)).timeout
+	jumpscare_background.color = Color.BLACK
 
 # ---------- FADES ----------
 

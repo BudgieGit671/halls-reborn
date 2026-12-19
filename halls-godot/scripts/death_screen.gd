@@ -35,6 +35,12 @@ const HINTS := {
 		"If you see multiple exits in a room, try to remember which one is correct.",
 		"Stay focused, think smart, and try again...",
 	],
+	"Still": [
+		"You died to who you call Still...",
+		"Still appears when you least expect it.",
+		"You have to stop moving until it fades away.",
+		"Be alert, stay still, and try again...",
+	],
 }
 
 const DEFAULT_HINTS := [

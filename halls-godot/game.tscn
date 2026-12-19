@@ -18,7 +18,9 @@
 [ext_resource type="Texture2D" uid="uid://b54pbp7fd4333" path="res://raw_assets/textures/sprites/entities/murk/MurkScare.png" id="8_j5wjh"]
 [ext_resource type="AudioStream" uid="uid://ixa3dydgms88" path="res://raw_assets/audio/sfx/entities/murk/murk jumpscare.wav" id="9_vef74"]
 [ext_resource type="Script" uid="uid://dgieleoa8qyfi" path="res://health_bar.gd" id="12_boyg6"]
+[ext_resource type="AudioStream" uid="uid://ckotmq7r1oges" path="res://raw_assets/audio/sfx/entities/mimic/Mimic jumpscare.wav" id="18_e36ub"]
 [ext_resource type="Texture2D" uid="uid://befwx8cchihma" path="res://raw_assets/textures/gui/effects/GetOut.png" id="18_rvswv"]
+[ext_resource type="AudioStream" uid="uid://dhhaf7fm43his" path="res://raw_assets/audio/sfx/entities/still/still-jumpscare.wav" id="19_hb5m1"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_e36ub"]
 bg_color = Color(0.08, 0.08, 0.08, 0.77254903)
@@ -52,12 +54,14 @@ func _process(delta: float) -> void:
 	pass
 "
 
-[node name="Game" type="Node2D" unique_id=1637409726 node_paths=PackedStringArray("murk_jumpscare_texture", "murk_jumpscare_sound", "whisk_jumpscare_texture", "whisk_jumpscare_sound")]
+[node name="Game" type="Node2D" unique_id=1637409726 node_paths=PackedStringArray("murk_jumpscare_texture", "murk_jumpscare_sound", "whisk_jumpscare_texture", "whisk_jumpscare_sound", "mimic_jumpscare_sound", "still_jumpscare_sound")]
 script = ExtResource("1_ryrav")
 murk_jumpscare_texture = NodePath("JumpscareOverlay/MurkScare")
 murk_jumpscare_sound = NodePath("JumpscareOverlay/MurkJumpscareSound")
 whisk_jumpscare_texture = NodePath("JumpscareOverlay/WhiskScare")
 whisk_jumpscare_sound = NodePath("JumpscareOverlay/WhiskJumpscareSound")
+mimic_jumpscare_sound = NodePath("JumpscareOverlay/MimicJumpscareSound")
+still_jumpscare_sound = NodePath("JumpscareOverlay/StillJumpscareSound")
 start_room = ExtResource("2_j5wjh")
 waiting_room = ExtResource("3_vef74")
 room_scenes = Array[PackedScene]([ExtResource("4_hve3p"), ExtResource("5_mfdv2"), ExtResource("6_iotsf"), ExtResource("2_80cx4"), ExtResource("2_e8heu")])
@@ -165,6 +169,12 @@ texture = ExtResource("8_j5wjh")
 [node name="MurkJumpscareSound" type="AudioStreamPlayer" parent="JumpscareOverlay" unique_id=995562894]
 stream = ExtResource("9_vef74")
 volume_db = 2.145
+
+[node name="MimicJumpscareSound" type="AudioStreamPlayer" parent="JumpscareOverlay" unique_id=889840053]
+stream = ExtResource("18_e36ub")
+
+[node name="StillJumpscareSound" type="AudioStreamPlayer" parent="JumpscareOverlay" unique_id=886434196]
+stream = ExtResource("19_hb5m1")
 
 [node name="MurkLayer" type="CanvasLayer" parent="." unique_id=1003476958]
 

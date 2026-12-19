@@ -30,7 +30,7 @@ const MAX_HP: int = 100
 var hp: int = MAX_HP
 
 # --- items ---
-const FLASHLIGHT_MAX: float = 180.0
+const FLASHLIGHT_MAX: float = 100.0
 var has_flashlight: bool = false
 var battery_count: int = 0
 var flashlight_charge: float = FLASHLIGHT_MAX
@@ -67,6 +67,7 @@ const ITEM_WORLD_TEXTURES := {
 }
 
 # --- Stash (every closet has one) ---
+
 const STASH_MIN_TIME: float = 8.0       # shortest time you can hide before eviction
 const STASH_MAX_TIME: float = 10.0     # longest (re-rolled every time you hide)
 const STASH_WARN_DURATION: float = 4.0  # seconds of warning flashes before eviction
@@ -88,6 +89,31 @@ const STASH_DAMAGE: int = 50
 const LETHAL_DAMAGE: int = 99999   # Whisk and Dupe: always kill, whatever MAX_HP is
 const MURK_DAMAGE: int = 40
 
+# ---------- STILL ----------
+
+const STILL_FIRST_ROOM: int = 3
+const STILL_CHANCE: float = 0.06            # chance per room (rolled once per room per run)
+const STILL_MIN_GAP: int = 6                # rooms between two Stills
+const STILL_DURING_WHISK: bool = false
+const STILL_SPAWN_DELAY := Vector2(1.0, 3.0)   # seconds after you get control of the room
+const STILL_IDLE_TIME := Vector2(0.5, 0.7)     # pupil rests in the center before scanning
+const STILL_LIFETIME := Vector2(8.0, 12.0)
+const STILL_MOVE_TIME_BONUS: float = 3.0       # movement adds this, capped at the rolled lifetime
+const STILL_RANGE: float = 650.0
+const STILL_WALL_MASK: int = 1                 # physics layer(s) that block its sight
+const STILL_MOVE_SPEED: float = 20.0           # px/s that counts as "moving"
+const STILL_HIT_DAMAGE: int = 20
+const STILL_HIT_COOLDOWN: float = 0.2
+const STILL_EXIT_DAMAGE: int = 40              # leaving a closet it appeared during
+const STILL_EVICT_DAMAGE: int = 75             # stash throws you out while it's there
+const STILL_FORCE_ROOMS := []                  # testing: [3] forces Still in room 3
+
+var still_active: bool = false
+var still_trap_closet = null     # the closet you were standing in front of when it appeared
+var still_exit_punish: bool = false
+var still_rooms_done := {}
+var last_still_room: int = -100
+
 # ---------- EVENT GENERATION ----------
 const EVENT_ROOMS: int = 100
 
@@ -101,13 +127,21 @@ const ENTITY_RULES := {
 		"ramp": 0.06,           # extra chance for each further room without one
 		"max_chance": 0.6,
 	},
+	"Still": {
+		"first_room": 3,
+		"min_gap": 6,
+		"max_gap": 9999,        # never forced
+		"base_chance": 0.06,
+		"ramp": 0.0,            # stays rare no matter how long it's been
+		"max_chance": 0.06,
+	},
 }
 
 const DARK_FIRST_ROOM: int = 3
 const DARK_CHANCE: float = 0.25    # your old code actually used 1 in 3
 
 # Leave empty for normal play. While testing, force events: {3: "Whisk", 2: "Dark"}
-const TEST_EVENTS := {}
+const TEST_EVENTS := {3: "Still"}
 const DEBUG_EVENTS: bool = true   # prints the generated events at the start of each run
 
 func generate_events():
@@ -145,6 +179,17 @@ func generate_events():
 			if events[i] != "":
 				found.append("%d:%s" % [i, events[i]])
 		print("Events this run: ", ", ".join(found))
+
+func roll_still(room: int) -> bool:
+	print("roll_still room=", room, " event=", get_event(room), " active=", still_active, " entity_active=", entity_active)
+	if still_active or still_rooms_done.has(room):
+		return false
+	if get_event(room) != "Still":
+		return false
+	if entity_active and not STILL_DURING_WHISK:
+		return false   # Whisk is mid-rush
+	still_rooms_done[room] = true   # once per room per run
+	return true
 
 func _ready():
 	add_child(music_player)
@@ -412,6 +457,10 @@ func reset_run():
 	lights_flickering = false
 	flicker_time_left = 0.0
 	entity_room_index = -ENTITY_SPAWN_DELAY
+	still_active = false
+	still_trap_closet = null
+	still_exit_punish = false
+	still_rooms_done.clear()
 	broken_lights.clear()
 	fork_choice.clear()
 	room_states.clear()

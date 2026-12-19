@@ -128,7 +128,7 @@ z_index = 1
 scale = Vector2(0.24446213, 0.24359223)
 sprite_frames = SubResource("SpriteFrames_fkdx4")
 animation = &"idle"
-frame_progress = 0.6229381
+frame_progress = 0.2646301
 
 [node name="StandingShape" type="CollisionShape2D" parent="." unique_id=1983545743]
 position = Vector2(7.4505795e-07, 3.8743015e-06)

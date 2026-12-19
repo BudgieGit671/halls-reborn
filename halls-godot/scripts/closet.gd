@@ -46,6 +46,10 @@ func _input(event):
 		enter_closet(player)
 
 func enter_closet(player):
+	if gameManager.still_active and gameManager.still_trap_closet == self:
+		$ClosetIn.play()
+		if gameManager.damage_player(gameManager.LETHAL_DAMAGE, "Still", true):
+			return
 	hiding_cooldown = true
 	hidden_here = true
 	stash_time = randf_range(gameManager.STASH_MIN_TIME, gameManager.STASH_MAX_TIME)
@@ -70,6 +74,10 @@ func exit_closet(player):
 	fade_ringing()
 	$ClosetOut.play()
 	player.set_hidden(false)
+	
+	if gameManager.still_active and gameManager.still_exit_punish:
+		gameManager.still_exit_punish = false
+		gameManager.damage_player(gameManager.STILL_EXIT_DAMAGE, "Still", false)
 
 	if late:
 		# escaped, but not cleanly
