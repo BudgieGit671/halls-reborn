@@ -25,12 +25,12 @@ enum State { OFF, IDLE, SEARCHING, AGGRO, OVERCLOCK, DEAD }
 @export var idle_notice_time := 0.35       # in the pale light -> yellow
 @export var search_notice_time := 0.6      # in the yellow light -> red
 @export var lock_time := 1.1               # in the red light -> death
-@export var lose_time := 4.5               # red without seeing you -> back to yellow
-@export_range(0.0, 1.0) var patrol_near_player := 0.8   # chance an idle patrol heads your way
-@export var guess_error := 350.0           # when it searches by itself: how far off its guess can be
+@export var lose_time := 4.0               # red: how long it looks around where it lost you -> back to yellow
+@export_range(0.0, 1.0) var patrol_near_player := 0.35   # chance an idle patrol drifts toward your part of the room
+@export var guess_error := 600.0           # when it searches by itself: how far off its guess can be
 @export var search_duration := 12.0         # yellow without finding you -> back to idle
 @export var idle_duration := Vector2(8.0, 13.0)   # it starts searching by itself after this
-@export var chase_time := 5.0              # how long it knows where you are after a plug is pulled
+@export var chase_time := 5.0              # how long it rushes (chase_speed) after a plug is pulled
 @export_group("Neck")
 @export var neck_short := 45.0
 @export var neck_long := 165.0
@@ -52,6 +52,9 @@ var suspicion := 0.0            # 0 -> 1, fills while you're in the pale/yellow 
 var lock := 0.0                 # seconds spent in the red light
 var lost := 0.0                 # seconds since it last saw you
 var chase_left := 0.0
+var last_velocity := Vector2.ZERO
+var reached := false           # red: it got to the place where it expected you
+var looked := 0.0              # red: seconds spent looking around there
 var last_known := Vector2.ZERO
 var seeing := false
 var unseen_time := 99.0         # seconds since you were last in its light
@@ -98,6 +101,9 @@ func set_state(new_state: int):
 	suspicion = 0.0
 	lock = 0.0
 	lost = 0.0
+	looked = 0.0
+	reached = false
+	last_velocity = Vector2.ZERO
 	retarget = 0.0
 	route.clear()
 	flicker_left = FLICKER_TIME
@@ -132,13 +138,12 @@ func hear(pos: Vector2):
 	route.clear()
 	set_state(State.SEARCHING)
 
-# A plug was pulled: it comes straight for the player
-func hunt():
+# A plug was pulled: it rushes to that place. It felt the plug, it doesn't know where you are now
+func hunt(pos: Vector2):
 	if state == State.DEAD or state == State.OVERCLOCK:
 		return
 	set_state(State.AGGRO)
-	last_known = _player_pos()
-	lost = 0.0
+	last_known = pos
 	chase_left = chase_time
 
 func _process(delta):
@@ -176,7 +181,10 @@ func _physics_process(delta):
 	_aim_head(delta)
 
 func _think_idle(delta) -> float:
-	state_time -= delta
+	# while you're hidden it never starts searching by itself
+	var hidden: bool = room.is_player_hidden()
+	if not hidden:
+		state_time -= delta
 	suspicion = _fill(suspicion, seeing, idle_notice_time, delta)
 	if suspicion >= 1.0 or state_time <= 0.0:
 		# searching on its own: it checks somewhere around you, not exactly where you are
@@ -187,8 +195,9 @@ func _think_idle(delta) -> float:
 		# mostly patrols the part of the room you're in
 		var goal: Vector2 = room.rails.random_point()
 		var near := PackedVector2Array()
-		for p in room.rails.points_near(_player_pos(), 900.0):
-			if p.y < _player_pos().y and p.y > _player_pos().y - 480.0:      # the rail above your floor
+		for p in room.rails.points_near(_player_pos(), 1100.0):
+			# not right above you: only somewhere around
+			if absf(p.x - _player_pos().x) > 250.0:
 				near.append(p)
 		if randf() < patrol_near_player and not near.is_empty():
 			goal = near[randi() % near.size()]
@@ -221,26 +230,30 @@ func _think_searching(delta) -> float:
 	return search_speed * (0.35 if seeing else 1.0)
 
 func _think_aggro(delta) -> float:
-	if chase_left > 0.0:
-		chase_left -= delta
-		if room.is_player_hidden():
-			chase_left = minf(chase_left, 0.6)     # hiding makes it lose track of you
-		else:
-			last_known = _player_pos()
+	chase_left = maxf(chase_left - delta, 0.0)
 	if seeing:
 		last_known = _player_pos()
+		last_velocity = player.velocity / room.scale.x
 		lost = 0.0
+		looked = 0.0
+		reached = false
+		chase_left = 0.0
 		lock += delta
 		if lock >= lock_time:
 			_kill()
 			return 0.0
 	else:
 		lock = maxf(lock - delta * 1.5, 0.0)
-		if chase_left <= 0.0:
-			lost += delta
-			if lost >= lose_time:
-				set_state(State.SEARCHING)
-				return 0.0
+		lost += delta
+		# it expects you to keep going the way you were going, but only for a moment
+		if lost < 0.6 and chase_left <= 0.0:
+			last_known += last_velocity * delta
+		# it only starts to give up once it got there and looked around
+		if reached:
+			looked += delta
+		if looked >= lose_time or lost >= 14.0:
+			set_state(State.SEARCHING)
+			return 0.0
 	# the whine rises as it locks on
 	if lock > 0.0:
 		if not lock_sound.playing:
@@ -249,9 +262,20 @@ func _think_aggro(delta) -> float:
 	elif lock_sound.playing:
 		lock_sound.stop()
 	retarget -= delta
-	if retarget <= 0.0:
-		retarget = 0.35
-		route = room.rails.path(position, _best_view(last_known))
+	if seeing or lost < 1.0:
+		if retarget <= 0.0:
+			retarget = 0.35
+			route = room.rails.path(position, _best_view(last_known))
+	elif route.is_empty() and retarget <= 0.0:
+		# nothing here: look at the same place from somewhere else, never just wait
+		reached = true
+		retarget = 0.45
+		var others := []
+		for p in room.rails.points_near(last_known, 620.0):
+			if p.distance_to(position) > 160.0 and _clear(p + Vector2(0, neck_short), last_known):
+				others.append(p)
+		if not others.is_empty():
+			route = room.rails.path(position, others.pick_random())
 	if seeing:
 		return aggro_speed * aggro_follow
 	return chase_speed if chase_left > 0.0 else aggro_speed
@@ -313,7 +337,13 @@ func _best_view(target: Vector2) -> Vector2:
 		var score: float = absf(d - 300.0) + p.distance_to(position) * 0.15
 		if p.y > target.y - 60.0:
 			score += 400.0                      # it wants to look down on you
-		if score < best_score and _clear(p + Vector2(0, neck_short), target):
+		if score >= best_score or not _clear(p + Vector2(0, neck_short), target):
+			continue
+		# the head hangs lower and leans toward you when red: that spot needs a free view too
+		var lean := Vector2.from_angle(clampf((target - p).angle(), deg_to_rad(35.0), deg_to_rad(145.0)))
+		if not _clear(p + Vector2(0, 14) + lean * neck_long * 0.8, target):
+			score += 250.0
+		if score < best_score:
 			best = p
 			best_score = score
 	return best
@@ -350,6 +380,8 @@ func _aim_head(delta):
 			stretch = lerpf(neck_short, neck_long, 0.45)
 		State.AGGRO:
 			target = (last_known - position - head.position).angle()
+			if not seeing and lost > 0.6:
+				target += sin(time * 4.0) * deg_to_rad(26.0)      # looks around for you
 			turn = deg_to_rad(aggro_turn_speed)
 			stretch = neck_long
 		State.OVERCLOCK:

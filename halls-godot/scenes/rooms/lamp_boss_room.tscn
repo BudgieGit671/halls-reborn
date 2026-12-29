@@ -16,7 +16,7 @@
 [ext_resource type="Texture2D" path="res://raw_assets/textures/environment/special rooms/Lamp/cover_barrels.png" id="14"]
 [ext_resource type="Texture2D" path="res://raw_assets/textures/environment/special rooms/Lamp/cover_generator.png" id="15"]
 [ext_resource type="PackedScene" path="res://scenes/lamp/lamp.tscn" id="16"]
-[ext_resource type="Texture2D" path="res://raw_assets/textures/sprites/entities/lamp/light_soft.png" id="17"]
+[ext_resource type="Texture2D" path="res://raw_assets/textures/sprites/entities/lamp/light_guide.png" id="17"]
 [ext_resource type="AudioStream" path="res://raw_assets/audio/sfx/entities/lamp/overclock_alarm.wav" id="18"]
 [ext_resource type="AudioStream" path="res://raw_assets/audio/sfx/entities/lamp/overclock_blast.wav" id="19"]
 [ext_resource type="AudioStream" path="res://raw_assets/audio/sfx/interactions/Door Opening.wav" id="20"]
@@ -643,12 +643,6 @@ color = Color(1, 0.82, 0.5, 1)
 energy = 0.0
 texture = ExtResource("17")
 texture_scale = 23.0
-
-[node name="Near" type="PointLight2D" parent="ExitLight"]
-color = Color(1, 0.86, 0.6, 1)
-energy = 0.0
-texture = ExtResource("17")
-texture_scale = 2.2
 
 [node name="SpawnLeft" type="Marker2D" parent="."]
 position = Vector2(-2000, -74)

@@ -21,6 +21,7 @@ const IS_BOSS_ROOM := true
 
 const CABLE_COLORS := [Color("d8452f"), Color("e0b030"), Color("4f9fd0")]
 const PLUG := preload("res://scenes/lamp/lamp_plug.tscn")
+const EXIT_LIGHT := 0.8                    # how strong the light from the next room gets
 const CAMP_RADIUS := 330.0                 # moving further than this counts as leaving
 
 var room_darkness := Color(0.38, 0.38, 0.43)   # read by world.gd
@@ -56,7 +57,6 @@ func _ready():
 	lamp.room = self
 	lamp.player = player
 	$ExitLight.energy = 0.0
-	$ExitLight/Near.energy = 0.0
 	for closet in $Closets.get_children():
 		closet.place_prompt()
 		closet.stash_enabled = false      # hide as long as you want, the minions replace Stash here
@@ -107,7 +107,7 @@ func _spawn_plugs():
 		plugs.append(plug)
 		i += 1
 
-func _on_plug_pulled(_plug):
+func _on_plug_pulled(plug):
 	plugs_pulled += 1
 	if plugs_pulled >= plugs.size():
 		_win()
@@ -119,7 +119,7 @@ func _on_plug_pulled(_plug):
 		add_child(modifier)
 		active_modifiers.append(modifier)
 		modifier.start()
-	lamp.hunt()
+	lamp.hunt(plug.position)
 
 func is_pulling() -> bool:
 	for plug in plugs:
@@ -140,6 +140,10 @@ func give_away(pos: Vector2):
 	if is_player_covered() and world.has_method("flash_get_out"):
 		world.flash_get_out(0.6)
 	exposed_left = laugh_exposes
+	# FIX: start counting again after every laugh, for all the minions. Before, the counter kept
+	# going, so the next minion that saw you laughed right away. It starts below zero because the
+	# full camp_time should only begin once covers work again.
+	camp_seconds = -laugh_exposes
 	make_noise(pos)
 
 # in a closet, or behind a cover
@@ -224,9 +228,7 @@ func _win():
 	_unlock(next_door)
 	_unlock(prev_door)
 	$DoorSound.play()
-	var t := create_tween().set_parallel(true)
-	t.tween_property($ExitLight, "energy", 2.2, 1.6).set_trans(Tween.TRANS_SINE)
-	t.tween_property($ExitLight/Near, "energy", 1.7, 1.2).set_trans(Tween.TRANS_SINE)
+	create_tween().tween_property($ExitLight, "energy", EXIT_LIGHT, 1.6).set_trans(Tween.TRANS_SINE)
 
 func _unlock(door):
 	door.is_locked = false
@@ -239,7 +241,6 @@ func _unlock(door):
 func _restore_beaten():
 	beaten = true
 	room_darkness = Color(0.03, 0.03, 0.045)
-	$ExitLight.energy = 2.2
-	$ExitLight/Near.energy = 1.7
+	$ExitLight.energy = EXIT_LIGHT
 	lamp.set_state(lamp.State.DEAD)
 	lamp.get_node("PowerDown").stop()

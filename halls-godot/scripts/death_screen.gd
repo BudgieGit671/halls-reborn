@@ -42,8 +42,8 @@ const HINTS := {
 		"Be alert, stay still, and try again...",
 	],
 	"Lamp": [
-		"You died to who you call Lamp... Yellow light means it is searching. Red means it has found you.",
-		"Stay out of its light and pull all three plugs. When the alarm sounds, hide in a closet...",
+		"You died to who you call Lamp... It was made to watch over this place, and nobody ever told it to stop. Its light changes with its temper. Learn to read it, before it learns to find you.",
+		"Something this bright cannot burn on its own. Follow what feeds it, and be far away once you let go. And when the whole room begins to glow, be where no light has ever reached...",
 	],
 }
 

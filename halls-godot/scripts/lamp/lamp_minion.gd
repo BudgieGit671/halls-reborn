@@ -1,5 +1,5 @@
 extends Node2D
-# A ball that hops around the room. It never hurts you: if it sees you staying in the same
+# A ball that keeps hopping around the player. It never hurts you: if it sees you staying in the same
 # place for longer than camp_time, it laughs: the Lamp comes to look, and covers stop
 # hiding you for a few seconds (laugh_exposes in lamp_boss_room.gd).
 
@@ -8,6 +8,7 @@ signal laughed(pos: Vector2)      # where the PLAYER is
 @export var camp_time := 5.0
 @export var sight := 640.0
 @export var hop_distance := 540.0
+@export var follow_distance := 330.0     # they try to stay this close to you
 @export var laugh_cooldown := 6.0
 
 var room = null
@@ -52,7 +53,8 @@ func _physics_process(delta):
 		position = from.lerp(to, hop) + Vector2(0, -sin(hop * PI) * (60.0 + maxf(from.y - to.y, 0.0) * 0.35))
 		sprite.rotation += delta * signf(to.x - from.x) * 7.0
 		if hop >= 1.0:
-			rest = randf_range(0.15, 1.1)
+			var left_behind: bool = position.distance_to(room.to_local(player.global_position)) > follow_distance * 1.5
+			rest = 0.05 if left_behind else randf_range(0.15, 0.9)
 			sprite.rotation = 0.0
 	else:
 		rest -= delta
@@ -61,15 +63,27 @@ func _physics_process(delta):
 			_next_hop()
 
 func _next_hop():
+	var p: Vector2 = room.to_local(player.global_position)
+	var far := position.distance_to(p) > follow_distance * 1.5
+	# somewhere around the player, or the closest place it can reach on the way there
 	var options := []
+	var best = null
 	for s in spots:
 		var d: float = s.distance_to(position)
-		if d > 40.0 and d < hop_distance:
+		if d < 40.0 or d > hop_distance * (2.0 if far else 1.0):
+			continue
+		if s.distance_to(p) < follow_distance:
 			options.append(s)
+		if best == null or s.distance_to(p) < best.distance_to(p):
+			best = s
 	from = position
-	to = options.pick_random() if not options.is_empty() else spots.pick_random()
+	if not options.is_empty():
+		to = options.pick_random()
+	else:
+		to = best if best != null else spots.pick_random()
 	hop = 0.0
-	hop_time = clampf(from.distance_to(to) / 300.0, 0.45, 1.4)
+	# it hurries when you get away
+	hop_time = clampf(from.distance_to(to) / (900.0 if far else 330.0), 0.35, 1.3)
 
 func _sees_player() -> bool:
 	if player.is_hiding:
