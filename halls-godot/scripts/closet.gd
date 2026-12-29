@@ -5,6 +5,10 @@ var hiding_cooldown = false
 var hidden_here = false      # NEW: true only in the closet the player actually entered
 var tween: Tween
 
+# false = no Stash in this closet: you can hide for as long as you want.
+# The Lamp's room turns it off, its laughing minions do that job there.
+@export var stash_enabled := true
+
 # Stash state
 var stash_timer := 0.0
 var stash_time := 8.0        # how long you may hide this time
@@ -23,6 +27,9 @@ func place_prompt():
 func _on_interact_zone_body_entered(body):
 	if body.is_in_group("player"):
 		player_inside = true
+		# FIX: no prompt while locked out (start_lockout() shows it again when it ends)
+		if locked_out:
+			return
 		prompt.visible = true if gameManager.indicators_disabled == false else false
 		start_pulse()
 
@@ -42,7 +49,10 @@ func _input(event):
 	if hidden_here:
 		# only the closet you're inside can let you out
 		exit_closet(player)
-	elif player_inside and not player.is_hiding and not player.velocity.y:
+	# FIX: added "not locked_out". start_lockout() set the flag after an eviction or a late
+	# exit, but nothing ever checked it, so the closet could be re-entered right away.
+	# Now it really stays closed for STASH_LOCKOUT seconds.
+	elif player_inside and not locked_out and not player.is_hiding and not player.velocity.y:
 		enter_closet(player)
 
 func enter_closet(player):
@@ -93,6 +103,8 @@ func _process(delta):
 	if not hidden_here:
 		$StashWarning.stop()
 		return                                  # the ringing fades out on its own now
+	if not stash_enabled:
+		return                                  # the timer never runs, so no dimming and no eviction
 	stash_timer += delta
 	# the screen gets darker as the time limit runs out
 	var d = clamp((stash_timer / stash_time - gameManager.STASH_DIM_START) / (1.0 - gameManager.STASH_DIM_START), 0.0, 1.0)

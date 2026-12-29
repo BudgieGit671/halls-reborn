@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://rf547yu4cfq7"]
+
+[ext_resource type="Script" uid="uid://1eeo5oyhfl55" path="res://loadingscreen.gd" id="1_o0pkf"]
+
+[node name="loadingscreen" type="Node2D" unique_id=1222845948]
+script = ExtResource("1_o0pkf")
+
+[node name="ProgressBar" type="ProgressBar" parent="." unique_id=1740454805]
+offset_left = 187.0
+offset_top = 427.0
+offset_right = 959.0
+offset_bottom = 467.0

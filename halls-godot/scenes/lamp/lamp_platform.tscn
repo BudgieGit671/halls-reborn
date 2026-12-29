@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/lamp/lamp_platform.gd" id="1"]
+
+[node name="Platform" type="StaticBody2D"]
+z_index = 10
+script = ExtResource("1")

@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://raw_assets/textures/environment/special rooms/Lamp/cover_crates.png" id="1"]
+[ext_resource type="Script" path="res://scripts/lamp/lamp_cover.gd" id="2"]
+
+[node name="Cover" type="Sprite2D"]
+z_index = 120
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("1")
+offset = Vector2(0, -116)
+script = ExtResource("2")

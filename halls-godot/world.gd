@@ -70,6 +70,11 @@ const STILL_BREAK_RADIUS := 0.0    # 0 = every lamp in the room; otherwise only 
 const STILL_BREAK_SPREAD := 0.8    # seconds the breaking takes to spread across all lamps
 const STILL_SPAWN_RANGE_FACTOR := 0.5   # spawn within this fraction of its detection range
 
+# LAMP (boss)
+
+const LAMP_VAPORIZE = preload("res://scripts/lamp/lamp_vaporize.gd")
+@export var lamp_jumpscare_sound: AudioStream = preload("res://raw_assets/audio/sfx/entities/lamp/vaporize.wav")
+
 @export var lit_color := Color(1, 1, 1)                  # room with all lamps working
 @export var broken_color := Color(0.04, 0.04, 0.07)      # every lamp destroyed
 @export var dark_room_color := Color(0.04, 0.04, 0.07)   # "Dark" event rooms
@@ -85,6 +90,7 @@ var path_cache := {}     # remembers each room scene's Whisk path points
 var lamp_cache := {}     # each room scene's lamp positions (relative to the room)
 var current_instance = null
 var is_transitioning = false
+var base_zoom := Vector2.ONE    # the camera's normal zoom; a room can ask for another one with "camera_zoom"
 var entity_instance = null      # null until Whisk's event starts
 
 const ENTITY_SCENE = preload("res://whisk.tscn")
@@ -106,6 +112,7 @@ func _ready():
 	$JumpscareOverlay/WhiskIdle.process_mode = Node.PROCESS_MODE_ALWAYS
 	$JumpscareOverlay/WhiskJumpscareSound.process_mode = Node.PROCESS_MODE_ALWAYS
 	fade_rect.modulate.a = 0.0
+	base_zoom = camera.zoom
 	jumpscare_idle.visible = false
 	# remember how the jumpscare visuals start, so they can be put back after each use
 	murk_scare_base_scale = murk_scare.scale
@@ -201,6 +208,7 @@ func load_room(index: int, spawn_name: String):
 	var spawn = find_spawn(index, spawn_name)
 	if spawn:
 		player.global_position = spawn.global_position
+	camera.zoom = current_instance.camera_zoom if "camera_zoom" in current_instance else base_zoom
 	var bounds = current_instance.get_node_or_null("CameraBounds")
 	if bounds:
 		var top_left = bounds.get_node("TopLeft").global_position
@@ -210,6 +218,8 @@ func load_room(index: int, spawn_name: String):
 		camera.limit_right  = int(bottom_right.x)
 		camera.limit_bottom = int(bottom_right.y)
 
+	if is_boss_room():
+		clear_entities_for_boss(index)
 	# may start Whisk's event (which creates Whisk through the signal)
 	gameManager.on_room_changed(gameManager.current_room_index)
 	update_darkness(gameManager.current_room_index, true)
@@ -222,6 +232,22 @@ func load_room(index: int, spawn_name: String):
 	await fade_in()
 	camera.position_smoothing_enabled = true
 	is_transitioning = false
+
+# Boss rooms have "const IS_BOSS_ROOM := true" in their script
+func is_boss_room() -> bool:
+	return is_instance_valid(current_instance) and "IS_BOSS_ROOM" in current_instance
+
+# Whisk, Murk, Still and "Dark" never happen in a boss room
+func clear_entities_for_boss(index: int):
+	if index < gameManager.events.size():
+		gameManager.events[index] = ""
+	remove_murk()
+	murk_countdown = -1.0
+	if is_instance_valid(entity_instance):
+		entity_instance.queue_free()
+		entity_instance = null
+	if gameManager.entity_active:
+		gameManager.end_entity_event()
 
 # NEW: builds this room's containers from the saved registry
 func spawn_furniture(index: int):
@@ -480,6 +506,10 @@ func trigger_jumpscare(killer: String):
 	if is_instance_valid(entity_instance):
 		entity_instance.queue_free()
 		entity_instance = null
+	# FIX: freeze the old room before is_dying is reset. It isn't freed until the end of the frame,
+	# so whatever killed you got one more tick and killed you again right after the restart.
+	if is_instance_valid(current_instance):
+		current_instance.process_mode = Node.PROCESS_MODE_DISABLED
 	gameManager.reset_run()
 	room_layout.clear()
 
@@ -578,9 +608,14 @@ func play_jumpscare(killer: String):
 		"Mimic":
 			mimic_jumpscare_sound.play()
 			await mimic_jumpscare_sound.finished
+		"Lamp":
+			await play_lamp_jumpscare()
 
 # Works out how dark a room should be
 func get_darkness_color(index: int) -> Color:
+	# boss rooms choose their own darkness
+	if index == gameManager.current_room_index and is_boss_room():
+		return current_instance.room_darkness
 	if gameManager.get_event(index) == "Dark":
 		return dark_room_color
 
@@ -822,6 +857,24 @@ func _still_flash_loop():
 		jumpscare_background.color = colors[randi() % colors.size()]
 		await get_tree().create_timer(randf_range(0.01, 0.04)).timeout
 	jumpscare_background.color = Color.BLACK
+
+# ---------- LAMP ----------
+
+# The player turns to ash and the screen goes white. The white stays until the death screen covers it.
+func play_lamp_jumpscare():
+	var speaker := AudioStreamPlayer.new()
+	speaker.stream = lamp_jumpscare_sound
+	speaker.volume_db = -10.0
+	jumpscare_overlay.add_child(speaker)
+	speaker.finished.connect(speaker.queue_free)
+	var ash = LAMP_VAPORIZE.new()
+	jumpscare_overlay.add_child(ash)
+	ash.setup(player.sprite)
+	await ash.run(speaker)
+	jumpscare_background.color = Color.WHITE
+	jumpscare_background.modulate.a = 1.0
+	jumpscare_background.visible = true
+	ash.queue_free()
 
 # ---------- FADES ----------
 

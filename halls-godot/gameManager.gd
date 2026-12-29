@@ -114,6 +114,9 @@ var still_exit_punish: bool = false
 var still_rooms_done := {}
 var last_still_room: int = -100
 
+# ---------- LAMP (boss) ----------
+var lamp_beaten := {}   # { room_index: true } once the Lamp was shut down in that room
+
 # ---------- EVENT GENERATION ----------
 const EVENT_ROOMS: int = 100
 
@@ -461,6 +464,7 @@ func reset_run():
 	still_trap_closet = null
 	still_exit_punish = false
 	still_rooms_done.clear()
+	lamp_beaten.clear()
 	broken_lights.clear()
 	fork_choice.clear()
 	room_states.clear()

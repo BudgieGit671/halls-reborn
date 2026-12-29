@@ -1,0 +1,364 @@
+[gd_scene format=3 uid="uid://damc1klcsdqrf"]
+
+[ext_resource type="Script" uid="uid://cwyh580ud1jkn" path="res://main_menu.gd" id="1_06t4h"]
+[ext_resource type="AudioStream" uid="uid://yxxm3o0iq8ot" path="res://raw_assets/audio/music/Remedy_of_a_Knocking_Door - Halls OST 001.wav" id="2_7vrkn"]
+[ext_resource type="AudioStream" uid="uid://dwxro5j84cy13" path="res://raw_assets/audio/sfx/ambient/thunderstorm-1.wav" id="2_cm266"]
+[ext_resource type="AudioStream" uid="uid://c70ehdi1nva2t" path="res://raw_assets/audio/sfx/ambient/thunderstorm-2.wav" id="3_g8g3n"]
+[ext_resource type="Texture2D" uid="uid://dagvl1frkh8jj" path="res://raw_assets/textures/gui/buttons/credit Idle.png" id="3_jix8l"]
+[ext_resource type="AudioStream" uid="uid://dgp3eeiq6jwws" path="res://raw_assets/audio/sfx/ambient/thunderstorm-3.wav" id="4_8u0te"]
+[ext_resource type="AudioStream" uid="uid://bmk3dvuvfjr3x" path="res://raw_assets/audio/Button Click.wav" id="5_glbon"]
+[ext_resource type="AudioStream" uid="uid://otd3mveidf0t" path="res://raw_assets/audio/sfx/ambient/thunderstorm-4.wav" id="5_oiatc"]
+[ext_resource type="Texture2D" uid="uid://cyojibonw4tg0" path="res://raw_assets/textures/gui/thumbnails/new.png" id="7_8u0te"]
+[ext_resource type="Texture2D" uid="uid://by42mlqnvqaok" path="res://raw_assets/textures/gui/buttons/credit clicked3.png" id="7_iotk1"]
+[ext_resource type="Texture2D" uid="uid://dd5ujlycdwqbq" path="res://raw_assets/textures/gui/menus/Halls-Title.png" id="8_8u0te"]
+[ext_resource type="Texture2D" uid="uid://bfnnsnkwnrkfv" path="res://raw_assets/textures/gui/buttons/credit Hovered.png" id="8_w44g7"]
+[ext_resource type="Texture2D" uid="uid://dtiqd1lrqpv4p" path="res://raw_assets/textures/gui/buttons/PlayIdle2.png" id="9_cm266"]
+[ext_resource type="Texture2D" uid="uid://1bv326i02plu" path="res://raw_assets/textures/gui/buttons/SettingsIdle.png" id="11_g8g3n"]
+[ext_resource type="Script" uid="uid://r2vfpprgrgco" path="res://button_effects_module.gd" id="12_oiatc"]
+[ext_resource type="Texture2D" uid="uid://yrlrcx72qnin" path="res://raw_assets/textures/gui/buttons/QuitIdle2.png" id="14_g8g3n"]
+[ext_resource type="Texture2D" uid="uid://btb1bqgtejrgd" path="res://raw_assets/textures/gui/buttons/BackIdle.png" id="17_8u0te"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_kbkkv"]
+blend_mode = 1
+
+[sub_resource type="Curve" id="Curve_dqeay"]
+_limits = [0.0, 0.3, 0.0, 1.0]
+_data = [Vector2(0, 0), 0.0, 1.0340986, 0, 0, Vector2(0.50000006, 0.3), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.0323048, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_rqkji"]
+curve = SubResource("Curve_dqeay")
+
+[sub_resource type="Gradient" id="Gradient_8u0te"]
+colors = PackedColorArray(1, 1, 1, 0.078431375, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_ot6xa"]
+gradient = SubResource("Gradient_8u0te")
+
+[sub_resource type="Curve" id="Curve_oiatc"]
+_limits = [0.0, 3.0, 0.0, 1.0]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_mg3m2"]
+_limits = [0.0, 30.0, 0.0, 1.0]
+_data = [Vector2(0, 16.516853), 0.0, 122.69663, 0, 0, Vector2(0.26020408, 30), 0.0, 0.0, 0, 0, Vector2(1, 30), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Curve" id="Curve_ojb7r"]
+_limits = [0.0, 3.0, 0.0, 1.0]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveXYZTexture" id="CurveXYZTexture_rr1h5"]
+curve_x = SubResource("Curve_oiatc")
+curve_y = SubResource("Curve_mg3m2")
+curve_z = SubResource("Curve_ojb7r")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_fkdx4"]
+particle_flag_align_y = true
+particle_flag_rotate_y = true
+particle_flag_disable_z = true
+emission_shape_offset = Vector3(0, -100, 0)
+emission_shape = 3
+emission_box_extents = Vector3(150, 1, 1)
+direction = Vector3(0.4, -1, 0)
+spread = 2.0
+initial_velocity_min = -300.0
+initial_velocity_max = -300.0
+angular_velocity_min = -1.6093254e-05
+angular_velocity_max = -1.6093254e-05
+gravity = Vector3(-2500, 6000, 0)
+scale_min = 0.19999999
+scale_max = 2.0
+scale_over_velocity_curve = SubResource("CurveXYZTexture_rr1h5")
+color_initial_ramp = SubResource("GradientTexture1D_ot6xa")
+alpha_curve = SubResource("CurveTexture_rqkji")
+
+[sub_resource type="Animation" id="Animation_cm266"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.017453292]
+}
+
+[sub_resource type="Animation" id="Animation_g8g3n"]
+resource_name = "Title Sway"
+length = 6.0
+loop_mode = 2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:rotation")
+tracks/0/interp = 2
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 6),
+"transitions": PackedFloat32Array(1, 4),
+"update": 0,
+"values": [0.017453292, -0.01745329251994329]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_8u0te"]
+_data = {
+&"RESET": SubResource("Animation_cm266"),
+&"Title Sway": SubResource("Animation_g8g3n")
+}
+
+[node name="Main Menu" type="Node2D" unique_id=346284895]
+script = ExtResource("1_06t4h")
+thunder_sounds = Array[AudioStream]([ExtResource("2_cm266"), ExtResource("3_g8g3n"), ExtResource("4_8u0te"), ExtResource("5_oiatc")])
+menu_music = ExtResource("2_7vrkn")
+
+[node name="Background" type="TextureRect" parent="." unique_id=1985844697]
+modulate = Color(0.57202345, 0.57202345, 0.57202345, 0.78039217)
+offset_left = -576.0
+offset_top = -325.0
+offset_right = 224.0
+offset_bottom = 146.88739
+scale = Vector2(1.8062844, 1.3880254)
+pivot_offset = Vector2(0.031373978, -0.02133751)
+texture = ExtResource("7_8u0te")
+
+[node name="RainParticles" type="GPUParticles2D" parent="." unique_id=935903637]
+material = SubResource("CanvasItemMaterial_kbkkv")
+position = Vector2(208, -77)
+scale = Vector2(5.768293, 3.235294)
+amount = 1200
+lifetime = 0.4
+preprocess = 0.5
+process_material = SubResource("ParticleProcessMaterial_fkdx4")
+
+[node name="Flash" type="ColorRect" parent="." unique_id=2080142029]
+visible = false
+offset_left = -576.0
+offset_top = -325.0
+offset_right = -536.0
+offset_bottom = -285.0
+scale = Vector2(28.927095, 16.364107)
+color = Color(0.87166667, 0.86, 1, 1)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=2095848160]
+root_node = NodePath("../Title")
+libraries/ = SubResource("AnimationLibrary_8u0te")
+autoplay = &"Title Sway"
+
+[node name="Title" type="TextureRect" parent="." unique_id=1421448873]
+visible = false
+modulate = Color(0.78, 0.78, 0.78, 1)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -500.0
+offset_top = -567.0
+offset_right = 500.0
+offset_bottom = 288.0
+grow_horizontal = 2
+grow_vertical = 2
+rotation = 0.017453292
+scale = Vector2(0.72304255, 0.6309512)
+pivot_offset = Vector2(500.78094, 428.29572)
+texture = ExtResource("8_8u0te")
+
+[node name="MainMenu" type="Control" parent="." unique_id=194262498]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_left = -232.0
+offset_top = -200.0
+offset_right = 239.0
+offset_bottom = 169.0
+
+[node name="Play" type="TextureButton" parent="MainMenu" unique_id=1634548611]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.71500003
+anchor_right = 0.5
+anchor_bottom = 0.71500003
+offset_left = -252.5
+offset_top = -140.835
+offset_right = 247.5
+offset_bottom = 140.16498
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.5, 0.5)
+pivot_offset = Vector2(248.76993, 140.99847)
+texture_normal = ExtResource("9_cm266")
+
+[node name="ButtonEffectsModule" type="Node" parent="MainMenu/Play" unique_id=408368892]
+script = ExtResource("12_oiatc")
+ease_type = 2
+trans_type = 1
+scale_multiplier = 1.1
+brightness_amount = 1.5
+metadata/_custom_type_script = "uid://r2vfpprgrgco"
+
+[node name="Settings" type="TextureButton" parent="MainMenu" unique_id=2109279528]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.13163482
+anchor_top = 0.9593496
+anchor_right = 0.522293
+anchor_bottom = 1.1544715
+offset_left = -158.0
+offset_top = -104.5
+offset_right = 158.0
+offset_bottom = 104.5
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.3, 0.3)
+pivot_offset = Vector2(250, 140.5)
+texture_normal = ExtResource("11_g8g3n")
+metadata/_edit_use_anchors_ = true
+
+[node name="ButtonEffectsModule" type="Node" parent="MainMenu/Settings" unique_id=2066888003]
+script = ExtResource("12_oiatc")
+ease_type = 2
+trans_type = 1
+scale_multiplier = 1.1
+brightness_amount = 1.5
+metadata/_custom_type_script = "uid://r2vfpprgrgco"
+
+[node name="Credits" type="TextureButton" parent="MainMenu" unique_id=175269045]
+visible = false
+layout_mode = 0
+offset_left = -376.00003
+offset_top = 297.68976
+offset_right = -114.00003
+offset_bottom = 396.68976
+scale = Vector2(0.78515, 0.6187299)
+pivot_offset = Vector2(149.66821, 59.51957)
+texture_normal = ExtResource("3_jix8l")
+texture_pressed = ExtResource("7_iotk1")
+texture_hover = ExtResource("8_w44g7")
+
+[node name="Quit" type="TextureButton" parent="MainMenu" unique_id=1048463352]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.14649679
+anchor_top = 0.9607046
+anchor_right = 0.537155
+anchor_bottom = 1.1558266
+offset_left = -8.999985
+offset_top = -104.5
+offset_right = 307.0
+offset_bottom = 104.5
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.3, 0.3)
+pivot_offset = Vector2(250, 140.5)
+texture_normal = ExtResource("14_g8g3n")
+metadata/_edit_use_anchors_ = true
+
+[node name="ButtonEffectsModule" type="Node" parent="MainMenu/Quit" unique_id=1960603676]
+script = ExtResource("12_oiatc")
+ease_type = 2
+trans_type = 1
+scale_multiplier = 1.1
+brightness_amount = 1.5
+metadata/_custom_type_script = "uid://r2vfpprgrgco"
+
+[node name="ButtonPress" type="AudioStreamPlayer" parent="." unique_id=1004164391]
+stream = ExtResource("5_glbon")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=2068776622]
+scale = Vector2(33.844795, 8.284469)
+
+[node name="ThunderSounds" type="AudioStreamPlayer" parent="." unique_id=1140851517]
+volume_db = 10.0
+
+[node name="SettingsMenu" type="Control" parent="." unique_id=668097520]
+layout_mode = 3
+anchors_preset = 0
+offset_left = -232.0
+offset_top = -161.0
+offset_right = 235.0
+offset_bottom = 163.0
+
+[node name="Back" type="TextureButton" parent="SettingsMenu" unique_id=1026457739]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = -1.0654947
+anchor_top = 1.2199639
+anchor_right = -0.67483646
+anchor_bottom = 1.4150858
+offset_left = -8.414001
+offset_top = -100.26831
+offset_right = 309.14862
+offset_bottom = 117.51221
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.3, 0.3)
+pivot_offset = Vector2(250, 140.5)
+texture_normal = ExtResource("17_8u0te")
+metadata/_edit_use_anchors_ = true
+
+[node name="ButtonEffectsModule" type="Node" parent="SettingsMenu/Back" unique_id=1217463532]
+script = ExtResource("12_oiatc")
+ease_type = 2
+trans_type = 1
+scale_multiplier = 1.1
+brightness_amount = 1.5
+metadata/_custom_type_script = "uid://r2vfpprgrgco"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="SettingsMenu" unique_id=961047136]
+layout_mode = 0
+offset_right = 316.0
+offset_bottom = 248.00002
+scale = Vector2(1.5, 1.5)
+
+[node name="ToggleCrouch" type="CheckButton" parent="SettingsMenu/VBoxContainer" unique_id=118229850]
+layout_mode = 2
+text = "Use toggle crouch"
+
+[node name="ReduceFlashing" type="CheckButton" parent="SettingsMenu/VBoxContainer" unique_id=1055206717]
+layout_mode = 2
+offset_transform_enabled = true
+text = "Reduce flashing
+"
+
+[node name="Jumpscares" type="CheckButton" parent="SettingsMenu/VBoxContainer" unique_id=1034916468]
+layout_mode = 2
+text = "Disable Jumpscares"
+
+[node name="Interactions" type="CheckButton" parent="SettingsMenu/VBoxContainer" unique_id=543311108]
+layout_mode = 2
+text = "Disable interaction indicators"
+
+[node name="Invincible" type="CheckButton" parent="SettingsMenu/VBoxContainer" unique_id=974093120]
+layout_mode = 2
+offset_transform_enabled = true
+text = "Invincibility (DEBUG ONLY!)"
+
+[node name="TransBlocker" type="ColorRect" parent="." unique_id=465572083]
+visible = false
+z_index = 100
+offset_left = -600.0
+offset_top = -358.0
+offset_right = 611.0
+offset_bottom = 350.0
+color = Color(0, 0, 0, 0)
+
+[connection signal="pressed" from="MainMenu/Play" to="." method="_on_play_pressed"]
+[connection signal="pressed" from="MainMenu/Settings" to="." method="_on_settings_pressed"]
+[connection signal="pressed" from="MainMenu/Credits" to="." method="_on_credits_pressed"]
+[connection signal="pressed" from="MainMenu/Quit" to="." method="_on_quit_pressed"]
+[connection signal="pressed" from="SettingsMenu/Back" to="." method="_on_back_pressed"]
+[connection signal="toggled" from="SettingsMenu/VBoxContainer/ToggleCrouch" to="." method="_on_toggle_crouch_toggled"]
+[connection signal="toggled" from="SettingsMenu/VBoxContainer/ReduceFlashing" to="." method="_on_reduce_flashing_toggled"]
+[connection signal="pressed" from="SettingsMenu/VBoxContainer/Jumpscares" to="." method="_on_jumpscares_pressed"]
+[connection signal="toggled" from="SettingsMenu/VBoxContainer/Jumpscares" to="." method="_on_jumpscares_toggled"]
+[connection signal="toggled" from="SettingsMenu/VBoxContainer/Interactions" to="." method="_on_interactions_toggled"]
+[connection signal="pressed" from="SettingsMenu/VBoxContainer/Invincible" to="." method="_on_invincible_pressed"]
+[connection signal="toggled" from="SettingsMenu/VBoxContainer/Invincible" to="." method="_on_invincible_toggled"]

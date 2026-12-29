@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/lamp_boss_room.tscn" id="2"]
+
+[node name="Game" instance=ExtResource("1")]
+start_room = ExtResource("2")

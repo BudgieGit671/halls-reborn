@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://bjbjcovjxs1rb"]
+
+[node name="Credits" type="Node2D" unique_id=886912802]
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1412417417]
+offset_right = 1148.0
+offset_bottom = 694.0

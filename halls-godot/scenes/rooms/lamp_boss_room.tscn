@@ -1,0 +1,676 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/lamp/lamp_boss_room.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/lamp/minions_modifier.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/lamp/overclock_modifier.gd" id="3"]
+[ext_resource type="Texture2D" path="res://raw_assets/textures/environment/special rooms/Lamp/wall.png" id="4"]
+[ext_resource type="Texture2D" path="res://raw_assets/textures/environment/special rooms/Lamp/pillar.png" id="5"]
+[ext_resource type="Texture2D" path="res://raw_assets/textures/environment/special rooms/Lamp/junction_box.png" id="6"]
+[ext_resource type="Script" path="res://scripts/lamp/lamp_rails.gd" id="7"]
+[ext_resource type="Texture2D" path="res://raw_assets/textures/environment/special rooms/Lamp/rail.png" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/lamp/lamp_platform.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/door.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/closet.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/lamp/lamp_cover.tscn" id="12"]
+[ext_resource type="Texture2D" path="res://raw_assets/textures/environment/special rooms/Lamp/cover_crates.png" id="13"]
+[ext_resource type="Texture2D" path="res://raw_assets/textures/environment/special rooms/Lamp/cover_barrels.png" id="14"]
+[ext_resource type="Texture2D" path="res://raw_assets/textures/environment/special rooms/Lamp/cover_generator.png" id="15"]
+[ext_resource type="PackedScene" path="res://scenes/lamp/lamp.tscn" id="16"]
+[ext_resource type="Texture2D" path="res://raw_assets/textures/sprites/entities/lamp/light_soft.png" id="17"]
+[ext_resource type="AudioStream" path="res://raw_assets/audio/sfx/entities/lamp/overclock_alarm.wav" id="18"]
+[ext_resource type="AudioStream" path="res://raw_assets/audio/sfx/entities/lamp/overclock_blast.wav" id="19"]
+[ext_resource type="AudioStream" path="res://raw_assets/audio/sfx/interactions/Door Opening.wav" id="20"]
+
+[sub_resource type="RectangleShape2D" id="floor"]
+size = Vector2(4800, 200)
+
+[sub_resource type="RectangleShape2D" id="side"]
+size = Vector2(100, 3200)
+
+[sub_resource type="Gradient" id="g"]
+offsets = PackedFloat32Array(0, 0.18, 0.2, 1)
+colors = PackedColorArray(0.42, 0.125, 0.063, 1, 0.42, 0.125, 0.063, 1, 0.56, 0.32, 0.05, 1, 0.2, 0.11, 0.02, 1)
+
+[sub_resource type="GradientTexture2D" id="gt"]
+gradient = SubResource("g")
+width = 8
+height = 150
+fill_to = Vector2(0, 1)
+
+[node name="LampBossRoom" type="Node2D"]
+scale = Vector2(0.6, 0.6)
+script = ExtResource("1")
+modifiers = Array[Script]([ExtResource("2"), ExtResource("3")])
+
+[node name="Graphics" type="Node2D" parent="."]
+z_index = -20
+
+[node name="Wall" type="Sprite2D" parent="Graphics"]
+texture_repeat = 2
+position = Vector2(-2200, -2520)
+texture = ExtResource("4")
+centered = false
+scale = Vector2(0.7, 0.7)
+region_enabled = true
+region_rect = Rect2(0, 0, 6286, 3600)
+
+[node name="Pillar1" type="Sprite2D" parent="Graphics"]
+texture_repeat = 2
+position = Vector2(-2200, -2520)
+texture = ExtResource("5")
+centered = false
+scale = Vector2(0.5, 0.5)
+region_enabled = true
+region_rect = Rect2(0, 0, 72, 5040)
+
+[node name="Pillar2" type="Sprite2D" parent="Graphics"]
+texture_repeat = 2
+position = Vector2(-1318, -2520)
+texture = ExtResource("5")
+centered = false
+scale = Vector2(0.5, 0.5)
+region_enabled = true
+region_rect = Rect2(0, 0, 72, 5040)
+
+[node name="Pillar3" type="Sprite2D" parent="Graphics"]
+texture_repeat = 2
+position = Vector2(-618, -2520)
+texture = ExtResource("5")
+centered = false
+scale = Vector2(0.5, 0.5)
+region_enabled = true
+region_rect = Rect2(0, 0, 72, 5040)
+
+[node name="Pillar4" type="Sprite2D" parent="Graphics"]
+texture_repeat = 2
+position = Vector2(582, -2520)
+texture = ExtResource("5")
+centered = false
+scale = Vector2(0.5, 0.5)
+region_enabled = true
+region_rect = Rect2(0, 0, 72, 5040)
+
+[node name="Pillar5" type="Sprite2D" parent="Graphics"]
+texture_repeat = 2
+position = Vector2(1282, -2520)
+texture = ExtResource("5")
+centered = false
+scale = Vector2(0.5, 0.5)
+region_enabled = true
+region_rect = Rect2(0, 0, 72, 5040)
+
+[node name="Pillar6" type="Sprite2D" parent="Graphics"]
+texture_repeat = 2
+position = Vector2(2164, -2520)
+texture = ExtResource("5")
+centered = false
+scale = Vector2(0.5, 0.5)
+region_enabled = true
+region_rect = Rect2(0, 0, 72, 5040)
+
+[node name="Ceiling" type="ColorRect" parent="Graphics"]
+z_index = 5
+offset_left = -2400.0
+offset_top = -2800.0
+offset_right = 2400.0
+offset_bottom = -2260.0
+color = Color(0.105, 0.078, 0.055, 1)
+
+[node name="CeilingTrim" type="ColorRect" parent="Graphics"]
+z_index = 5
+offset_left = -2400.0
+offset_top = -2260.0
+offset_right = 2400.0
+offset_bottom = -2242.0
+color = Color(0.478, 0.322, 0.188, 1)
+
+[node name="Ground" type="TextureRect" parent="Graphics"]
+z_index = 5
+offset_left = -2400.0
+offset_top = 0.0
+offset_right = 2400.0
+offset_bottom = 150.0
+texture = SubResource("gt")
+stretch_mode = 0
+
+[node name="PowerBox" type="Sprite2D" parent="."]
+z_index = -8
+position = Vector2(120, -2190)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("6")
+
+[node name="Rails" type="Node2D" parent="."]
+z_index = -6
+script = ExtResource("7")
+
+[node name="Vertical1" type="Line2D" parent="Rails"]
+points = PackedVector2Array(-625, -340, -625, -760)
+width = 14.0
+texture = ExtResource("8")
+texture_mode = 1
+texture_repeat = 2
+
+[node name="Vertical2" type="Line2D" parent="Rails"]
+points = PackedVector2Array(800, -340, 800, -760)
+width = 14.0
+texture = ExtResource("8")
+texture_mode = 1
+texture_repeat = 2
+
+[node name="Vertical3" type="Line2D" parent="Rails"]
+points = PackedVector2Array(-400, -760, -400, -1180)
+width = 14.0
+texture = ExtResource("8")
+texture_mode = 1
+texture_repeat = 2
+
+[node name="Vertical4" type="Line2D" parent="Rails"]
+points = PackedVector2Array(1000, -760, 1000, -1180)
+width = 14.0
+texture = ExtResource("8")
+texture_mode = 1
+texture_repeat = 2
+
+[node name="Vertical5" type="Line2D" parent="Rails"]
+points = PackedVector2Array(-800, -1180, -800, -1600)
+width = 14.0
+texture = ExtResource("8")
+texture_mode = 1
+texture_repeat = 2
+
+[node name="Vertical6" type="Line2D" parent="Rails"]
+points = PackedVector2Array(550, -1180, 550, -1600)
+width = 14.0
+texture = ExtResource("8")
+texture_mode = 1
+texture_repeat = 2
+
+[node name="Vertical7" type="Line2D" parent="Rails"]
+points = PackedVector2Array(-275, -1600, -275, -2080)
+width = 14.0
+texture = ExtResource("8")
+texture_mode = 1
+texture_repeat = 2
+
+[node name="Vertical8" type="Line2D" parent="Rails"]
+points = PackedVector2Array(950, -1600, 950, -2080)
+width = 14.0
+texture = ExtResource("8")
+texture_mode = 1
+texture_repeat = 2
+
+[node name="Horizontal1" type="Line2D" parent="Rails"]
+points = PackedVector2Array(-2020, -340, 2020, -340)
+width = 14.0
+texture = ExtResource("8")
+texture_mode = 1
+texture_repeat = 2
+
+[node name="Horizontal2" type="Line2D" parent="Rails"]
+points = PackedVector2Array(-2020, -760, 2020, -760)
+width = 14.0
+texture = ExtResource("8")
+texture_mode = 1
+texture_repeat = 2
+
+[node name="Horizontal3" type="Line2D" parent="Rails"]
+points = PackedVector2Array(-2020, -1180, 2020, -1180)
+width = 14.0
+texture = ExtResource("8")
+texture_mode = 1
+texture_repeat = 2
+
+[node name="Horizontal4" type="Line2D" parent="Rails"]
+points = PackedVector2Array(-2020, -1600, 2020, -1600)
+width = 14.0
+texture = ExtResource("8")
+texture_mode = 1
+texture_repeat = 2
+
+[node name="Horizontal5" type="Line2D" parent="Rails"]
+points = PackedVector2Array(-1700, -2080, 2000, -2080)
+width = 14.0
+texture = ExtResource("8")
+texture_mode = 1
+texture_repeat = 2
+
+[node name="Plugs" type="Node2D" parent="."]
+
+[node name="PlugSpots" type="Node2D" parent="."]
+
+[node name="Low" type="Node2D" parent="PlugSpots"]
+
+[node name="Low1" type="Marker2D" parent="PlugSpots/Low"]
+position = Vector2(2080, -70)
+
+[node name="Low2" type="Marker2D" parent="PlugSpots/Low"]
+position = Vector2(1700, -70)
+
+[node name="Low3" type="Marker2D" parent="PlugSpots/Low"]
+position = Vector2(2080, -490)
+
+[node name="Mid" type="Node2D" parent="PlugSpots"]
+
+[node name="Mid1" type="Marker2D" parent="PlugSpots/Mid"]
+position = Vector2(-1880, -910)
+
+[node name="Mid2" type="Marker2D" parent="PlugSpots/Mid"]
+position = Vector2(-1600, -910)
+
+[node name="Mid3" type="Marker2D" parent="PlugSpots/Mid"]
+position = Vector2(-1350, -910)
+
+[node name="High" type="Node2D" parent="PlugSpots"]
+
+[node name="High1" type="Marker2D" parent="PlugSpots/High"]
+position = Vector2(1880, -1330)
+
+[node name="High2" type="Marker2D" parent="PlugSpots/High"]
+position = Vector2(1650, -1330)
+
+[node name="High3" type="Marker2D" parent="PlugSpots/High"]
+position = Vector2(-1740, -1750)
+
+[node name="High4" type="Marker2D" parent="PlugSpots/High"]
+position = Vector2(-1400, -1750)
+
+[node name="Boundaries" type="StaticBody2D" parent="."]
+
+[node name="Bottom" type="CollisionShape2D" parent="Boundaries"]
+position = Vector2(0, 100)
+shape = SubResource("floor")
+
+[node name="Left" type="CollisionShape2D" parent="Boundaries"]
+position = Vector2(-2250, -1300)
+shape = SubResource("side")
+
+[node name="Right" type="CollisionShape2D" parent="Boundaries"]
+position = Vector2(2250, -1300)
+shape = SubResource("side")
+
+[node name="Platforms" type="Node2D" parent="."]
+
+[node name="FloorA1" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(-1550.0, -420)
+width = 1300.0
+
+[node name="FloorB1" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(50.0, -420)
+width = 800.0
+
+[node name="FloorC1" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(1675.0, -420)
+width = 1050.0
+
+[node name="FloorA2" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(-1325.0, -840)
+width = 1250.0
+
+[node name="FloorB2" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(300.0, -840)
+width = 800.0
+
+[node name="FloorC2" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(1750.0, -840)
+width = 900.0
+
+[node name="FloorA3" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(-1650.0, -1260)
+width = 1100.0
+
+[node name="FloorB3" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(-125.0, -1260)
+width = 750.0
+
+[node name="FloorC3" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(1400.0, -1260)
+width = 1100.0
+
+[node name="FloorA4" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(-1200.0, -1680)
+width = 1300.0
+
+[node name="FloorB4" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(350.0, -1680)
+width = 700.0
+
+[node name="FloorC4" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(1700.0, -1680)
+width = 1000.0
+
+[node name="Step1" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(-330.0, -105)
+width = 150.0
+is_step = true
+
+[node name="Step2" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(600.0, -105)
+width = 150.0
+is_step = true
+
+[node name="Step3" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(-520.0, -210)
+width = 150.0
+is_step = true
+
+[node name="Step4" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(790.0, -210)
+width = 150.0
+is_step = true
+
+[node name="Step5" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(-710.0, -315)
+width = 150.0
+is_step = true
+
+[node name="Step6" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(-470.0, -315)
+width = 150.0
+is_step = true
+
+[node name="Step7" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(600.0, -315)
+width = 150.0
+is_step = true
+
+[node name="Step8" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(980.0, -315)
+width = 150.0
+is_step = true
+
+[node name="Step9" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(-690.0, -525)
+width = 150.0
+is_step = true
+
+[node name="Step10" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(570.0, -525)
+width = 150.0
+is_step = true
+
+[node name="Step11" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(1030.0, -525)
+width = 150.0
+is_step = true
+
+[node name="Step12" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(840.0, -630)
+width = 200.0
+is_step = true
+
+[node name="Step13" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(-480.0, -630)
+width = 150.0
+is_step = true
+
+[node name="Step14" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(-590.0, -735)
+width = 150.0
+is_step = true
+
+[node name="Step15" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(-280.0, -735)
+width = 150.0
+is_step = true
+
+[node name="Step16" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(880.0, -735)
+width = 150.0
+is_step = true
+
+[node name="Step17" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(1120.0, -735)
+width = 150.0
+is_step = true
+
+[node name="Step18" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(-600.0, -945)
+width = 150.0
+is_step = true
+
+[node name="Step19" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(810.0, -945)
+width = 150.0
+is_step = true
+
+[node name="Step20" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(1180.0, -945)
+width = 150.0
+is_step = true
+
+[node name="Step21" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(-780.0, -1050)
+width = 150.0
+is_step = true
+
+[node name="Step22" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(640.0, -1050)
+width = 150.0
+is_step = true
+
+[node name="Step23" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(1000.0, -1050)
+width = 150.0
+is_step = true
+
+[node name="Step24" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(-960.0, -1155)
+width = 150.0
+is_step = true
+
+[node name="Step25" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(-640.0, -1155)
+width = 150.0
+is_step = true
+
+[node name="Step26" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(400.0, -1155)
+width = 150.0
+is_step = true
+
+[node name="Step27" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(720.0, -1155)
+width = 150.0
+is_step = true
+
+[node name="Step28" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(-1000.0, -1365)
+width = 150.0
+is_step = true
+
+[node name="Step29" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(-600.0, -1365)
+width = 150.0
+is_step = true
+
+[node name="Step30" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(350.0, -1365)
+width = 150.0
+is_step = true
+
+[node name="Step31" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(760.0, -1365)
+width = 150.0
+is_step = true
+
+[node name="Step32" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(-800.0, -1470)
+width = 150.0
+is_step = true
+
+[node name="Step33" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(560.0, -1470)
+width = 150.0
+is_step = true
+
+[node name="Step34" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(-780.0, -1575)
+width = 150.0
+is_step = true
+
+[node name="Step35" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(790.0, -1575)
+width = 150.0
+is_step = true
+
+[node name="Step36" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(1060.0, -1575)
+width = 150.0
+is_step = true
+
+[node name="Step37" parent="Platforms" instance=ExtResource("9")]
+position = Vector2(-275.0, -1680)
+width = 290.0
+is_step = true
+
+[node name="Prev Door" parent="." instance=ExtResource("10")]
+position = Vector2(-2110, 0)
+direction = "left"
+
+[node name="Next Door" parent="." instance=ExtResource("10")]
+position = Vector2(2110, -1680)
+
+[node name="Closets" type="Node2D" parent="."]
+
+[node name="Closet1" parent="Closets" instance=ExtResource("11")]
+position = Vector2(950, 0)
+
+[node name="Closet2" parent="Closets" instance=ExtResource("11")]
+position = Vector2(-1380, 0)
+
+[node name="Closet3" parent="Closets" instance=ExtResource("11")]
+position = Vector2(-1700, -420)
+
+[node name="Closet4" parent="Closets" instance=ExtResource("11")]
+position = Vector2(500, -840)
+
+[node name="Closet5" parent="Closets" instance=ExtResource("11")]
+position = Vector2(1300, -420)
+
+[node name="Closet6" parent="Closets" instance=ExtResource("11")]
+position = Vector2(1250, -1260)
+
+[node name="Closet7" parent="Closets" instance=ExtResource("11")]
+position = Vector2(-1650, -1260)
+
+[node name="Closet8" parent="Closets" instance=ExtResource("11")]
+position = Vector2(560, -1680)
+
+[node name="Covers" type="Node2D" parent="."]
+
+[node name="Cover1" parent="Covers" instance=ExtResource("12")]
+position = Vector2(-1050, 0)
+texture = ExtResource("13")
+
+[node name="Cover2" parent="Covers" instance=ExtResource("12")]
+position = Vector2(-1950, -420)
+texture = ExtResource("13")
+
+[node name="Cover3" parent="Covers" instance=ExtResource("12")]
+position = Vector2(2060, -840)
+texture = ExtResource("14")
+
+[node name="Cover4" parent="Covers" instance=ExtResource("12")]
+position = Vector2(-2060, -1260)
+texture = ExtResource("14")
+
+[node name="Cover5" parent="Covers" instance=ExtResource("12")]
+position = Vector2(1900, -1680)
+texture = ExtResource("13")
+
+[node name="Cover6" parent="Covers" instance=ExtResource("12")]
+position = Vector2(150, 0)
+texture = ExtResource("15")
+
+[node name="Cover7" parent="Covers" instance=ExtResource("12")]
+position = Vector2(1250, 0)
+texture = ExtResource("14")
+
+[node name="Cover8" parent="Covers" instance=ExtResource("12")]
+position = Vector2(-1300, -420)
+texture = ExtResource("14")
+
+[node name="Cover9" parent="Covers" instance=ExtResource("12")]
+position = Vector2(200, -420)
+texture = ExtResource("13")
+
+[node name="Cover10" parent="Covers" instance=ExtResource("12")]
+position = Vector2(1620, -420)
+texture = ExtResource("15")
+
+[node name="Cover11" parent="Covers" instance=ExtResource("12")]
+position = Vector2(-900, -840)
+texture = ExtResource("15")
+
+[node name="Cover12" parent="Covers" instance=ExtResource("12")]
+position = Vector2(250, -840)
+texture = ExtResource("14")
+
+[node name="Cover13" parent="Covers" instance=ExtResource("12")]
+position = Vector2(1420, -840)
+texture = ExtResource("13")
+
+[node name="Cover14" parent="Covers" instance=ExtResource("12")]
+position = Vector2(-1350, -1260)
+texture = ExtResource("13")
+
+[node name="Cover15" parent="Covers" instance=ExtResource("12")]
+position = Vector2(-150, -1260)
+texture = ExtResource("15")
+
+[node name="Cover16" parent="Covers" instance=ExtResource("12")]
+position = Vector2(1050, -1260)
+texture = ExtResource("14")
+
+[node name="Cover17" parent="Covers" instance=ExtResource("12")]
+position = Vector2(-780, -1680)
+texture = ExtResource("14")
+
+[node name="Cover18" parent="Covers" instance=ExtResource("12")]
+position = Vector2(200, -1680)
+texture = ExtResource("13")
+
+[node name="Cover19" parent="Covers" instance=ExtResource("12")]
+position = Vector2(1370, -1680)
+texture = ExtResource("15")
+
+[node name="Lamp" parent="." instance=ExtResource("16")]
+position = Vector2(550, -1600)
+
+[node name="ExitLight" type="PointLight2D" parent="."]
+position = Vector2(2110, -1750)
+color = Color(1, 0.82, 0.5, 1)
+energy = 0.0
+texture = ExtResource("17")
+texture_scale = 23.0
+
+[node name="Near" type="PointLight2D" parent="ExitLight"]
+color = Color(1, 0.86, 0.6, 1)
+energy = 0.0
+texture = ExtResource("17")
+texture_scale = 2.2
+
+[node name="SpawnLeft" type="Marker2D" parent="."]
+position = Vector2(-2000, -74)
+
+[node name="SpawnRight" type="Marker2D" parent="."]
+position = Vector2(2000, -1754)
+
+[node name="CameraBounds" type="Node2D" parent="."]
+
+[node name="TopLeft" type="Marker2D" parent="CameraBounds"]
+position = Vector2(-2200, -2310)
+
+[node name="BotRight" type="Marker2D" parent="CameraBounds"]
+position = Vector2(2200, 150)
+
+[node name="Alarm" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("18")
+volume_db = -7.0
+
+[node name="Blast" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("19")
+volume_db = -3.0
+
+[node name="DoorSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("20")

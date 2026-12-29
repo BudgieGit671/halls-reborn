@@ -41,6 +41,10 @@ const HINTS := {
 		"You have to stop moving until it fades away.",
 		"Be alert, stay still, and try again...",
 	],
+	"Lamp": [
+		"You died to who you call Lamp... Yellow light means it is searching. Red means it has found you.",
+		"Stay out of its light and pull all three plugs. When the alarm sounds, hide in a closet...",
+	],
 }
 
 const DEFAULT_HINTS := [
