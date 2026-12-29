@@ -1,89 +1,87 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://drw7qxekj3ykg"]
 
-[ext_resource type="Script" path="res://scripts/lamp/lamp.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/lamp/lamp_neck.gd" id="2"]
-[ext_resource type="Texture2D" path="res://raw_assets/textures/sprites/entities/lamp/lamp_carriage.png" id="3"]
-[ext_resource type="Texture2D" path="res://raw_assets/textures/sprites/entities/lamp/light_cone.png" id="4"]
-[ext_resource type="Texture2D" path="res://raw_assets/textures/sprites/entities/lamp/light_soft.png" id="5"]
-[ext_resource type="Texture2D" path="res://raw_assets/textures/sprites/entities/lamp/lamp_bulb.png" id="6"]
-[ext_resource type="Texture2D" path="res://raw_assets/textures/sprites/entities/lamp/lamp_head.png" id="7"]
-[ext_resource type="AudioStream" path="res://raw_assets/audio/sfx/entities/lamp/hum_loop.wav" id="8"]
-[ext_resource type="AudioStream" path="res://raw_assets/audio/sfx/entities/lamp/rail_loop.wav" id="9"]
-[ext_resource type="AudioStream" path="res://raw_assets/audio/sfx/entities/lamp/cue_idle.wav" id="10"]
-[ext_resource type="AudioStream" path="res://raw_assets/audio/sfx/entities/lamp/cue_search.wav" id="11"]
-[ext_resource type="AudioStream" path="res://raw_assets/audio/sfx/entities/lamp/cue_aggro.wav" id="12"]
-[ext_resource type="AudioStream" path="res://raw_assets/audio/sfx/entities/lamp/lock_loop.wav" id="13"]
-[ext_resource type="AudioStream" path="res://raw_assets/audio/sfx/entities/lamp/power_down.wav" id="14"]
+[ext_resource type="Script" uid="uid://cx7qs6ilt7ewr" path="res://scripts/lamp/lamp.gd" id="1"]
+[ext_resource type="Script" uid="uid://06fadum0wmjj" path="res://scripts/lamp/lamp_neck.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://3ohle21c5jw4" path="res://raw_assets/textures/sprites/entities/lamp/lamp_carriage.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://df5suxuem5rdf" path="res://raw_assets/textures/sprites/entities/lamp/light_cone.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://bkr4440imoluo" path="res://raw_assets/textures/sprites/entities/lamp/light_soft.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://cxgdejjyhpp23" path="res://raw_assets/textures/sprites/entities/lamp/lamp_bulb.png" id="6"]
+[ext_resource type="Texture2D" uid="uid://bbrxypr2x4kof" path="res://raw_assets/textures/sprites/entities/lamp/lamp_head.png" id="7"]
+[ext_resource type="AudioStream" uid="uid://bqfttxgqaxhxj" path="res://raw_assets/audio/sfx/entities/lamp/hum_loop.wav" id="8"]
+[ext_resource type="AudioStream" uid="uid://jbl8ksvkx46r" path="res://raw_assets/audio/sfx/entities/lamp/rail_loop.wav" id="9"]
+[ext_resource type="AudioStream" uid="uid://d08s3mdcw363k" path="res://raw_assets/audio/sfx/entities/lamp/cue_idle.wav" id="10"]
+[ext_resource type="AudioStream" uid="uid://d4nhy50k6lnsc" path="res://raw_assets/audio/sfx/entities/lamp/cue_search.wav" id="11"]
+[ext_resource type="AudioStream" uid="uid://3a2s7byanu7u" path="res://raw_assets/audio/sfx/entities/lamp/cue_aggro.wav" id="12"]
+[ext_resource type="AudioStream" uid="uid://crki8u7dxgio8" path="res://raw_assets/audio/sfx/entities/lamp/lock_loop.wav" id="13"]
+[ext_resource type="AudioStream" uid="uid://v3yg3hlk7hxe" path="res://raw_assets/audio/sfx/entities/lamp/power_down.wav" id="14"]
 
-[node name="Lamp" type="Node2D"]
+[node name="Lamp" type="Node2D" unique_id=1060310959]
 z_index = 50
 script = ExtResource("1")
 
-[node name="Neck" type="Node2D" parent="."]
+[node name="Neck" type="Node2D" parent="." unique_id=778229616]
 position = Vector2(0, 14)
 script = ExtResource("2")
 
-[node name="Carriage" type="Sprite2D" parent="."]
+[node name="Carriage" type="Sprite2D" parent="." unique_id=1137083156]
 position = Vector2(0, -4)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("3")
 
-[node name="Head" type="Node2D" parent="."]
+[node name="Head" type="Node2D" parent="." unique_id=1283542151]
 position = Vector2(0, 60)
 
-[node name="Cone" type="PointLight2D" parent="Head"]
+[node name="Cone" type="PointLight2D" parent="Head" unique_id=985243185]
 position = Vector2(44, 0)
 energy = 0.0
-texture = ExtResource("4")
 shadow_enabled = true
+shadow_color = Color(0, 0, 0, 0.9)
 shadow_filter = 1
 shadow_filter_smooth = 2.0
-shadow_color = Color(0, 0, 0, 0.9)
-range_z_min = -1024
-range_z_max = 1024
+texture = ExtResource("4")
 
-[node name="Glow" type="PointLight2D" parent="Head"]
+[node name="Glow" type="PointLight2D" parent="Head" unique_id=1103314943]
 position = Vector2(44, 0)
 energy = 0.0
 texture = ExtResource("5")
 texture_scale = 0.6
 
-[node name="Bulb" type="Sprite2D" parent="Head"]
+[node name="Bulb" type="Sprite2D" parent="Head" unique_id=1794292498]
 position = Vector2(51, 0)
 scale = Vector2(0.3, 0.46)
 texture = ExtResource("6")
 
-[node name="Shade" type="Sprite2D" parent="Head"]
+[node name="Shade" type="Sprite2D" parent="Head" unique_id=1157030105]
 position = Vector2(19, 0)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("7")
 
-[node name="Hum" type="AudioStreamPlayer2D" parent="."]
+[node name="Hum" type="AudioStreamPlayer2D" parent="." unique_id=436460163]
 stream = ExtResource("8")
 volume_db = -14.0
 max_distance = 900.0
 
-[node name="RailSound" type="AudioStreamPlayer2D" parent="."]
+[node name="RailSound" type="AudioStreamPlayer2D" parent="." unique_id=828632169]
 stream = ExtResource("9")
 volume_db = -60.0
 max_distance = 900.0
 
-[node name="CueIdle" type="AudioStreamPlayer" parent="."]
+[node name="CueIdle" type="AudioStreamPlayer" parent="." unique_id=1070673390]
 stream = ExtResource("10")
 volume_db = -8.0
 
-[node name="CueSearch" type="AudioStreamPlayer" parent="."]
+[node name="CueSearch" type="AudioStreamPlayer" parent="." unique_id=1760059822]
 stream = ExtResource("11")
 volume_db = -6.0
 
-[node name="CueAggro" type="AudioStreamPlayer" parent="."]
+[node name="CueAggro" type="AudioStreamPlayer" parent="." unique_id=767337669]
 stream = ExtResource("12")
 volume_db = -4.0
 
-[node name="LockSound" type="AudioStreamPlayer" parent="."]
+[node name="LockSound" type="AudioStreamPlayer" parent="." unique_id=1228939273]
 stream = ExtResource("13")
 volume_db = -12.0
 
-[node name="PowerDown" type="AudioStreamPlayer" parent="."]
+[node name="PowerDown" type="AudioStreamPlayer" parent="." unique_id=1074300695]
 stream = ExtResource("14")
 volume_db = -3.0
